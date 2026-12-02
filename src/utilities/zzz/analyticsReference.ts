@@ -86,7 +86,7 @@ export function buildAnalyticsEntry(
 
 export async function handleAnalyticsReference(interaction: ButtonInteraction) {
   const match =
-    /^zref:([a-f0-9]{24}):(open|view|export):(teams|gear|damage):(all|owned):(\d{1,6})$/.exec(
+    /^zref:([a-f0-9]{24}):(open|view|export):(teams|gear|damage):(all|owned):(\d{1,6})(?::(?:prev|next))?$/.exec(
       interaction.customId,
     );
   const session = match ? sessions.get(match[1]) : undefined;
@@ -142,9 +142,14 @@ export async function handleAnalyticsReference(interaction: ButtonInteraction) {
       nextMode = mode,
       nextFilter = filter,
       nextPage = page,
+      // Tabs and paging can point at the same view (page 0); Discord rejects
+      // duplicate custom ids, so paging buttons carry their own suffix.
+      suffix = "",
     ) =>
       new ButtonBuilder()
-        .setCustomId(`zref:${token}:view:${nextMode}:${nextFilter}:${nextPage}`)
+        .setCustomId(
+          `zref:${token}:view:${nextMode}:${nextFilter}:${nextPage}${suffix}`,
+        )
         .setLabel(label)
         .setStyle(ButtonStyle.Secondary);
     const tabs = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -282,12 +287,14 @@ export async function handleAnalyticsReference(interaction: ButtonInteraction) {
           mode,
           filter,
           Math.max(0, page - 1),
+          ":prev",
         ).setDisabled(page === 0),
         control(
           say(locale, "下一筆", "Next"),
           mode,
           filter,
           page + 1,
+          ":next",
         ).setDisabled(page >= runs.length - 1),
       );
       if (run.video)

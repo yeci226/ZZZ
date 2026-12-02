@@ -1,5 +1,6 @@
 import { commandTipContent } from "../utilities/core/commandTips.js";
 import { buildAnalyticsEntry } from "../utilities/zzz/analyticsReference.js";
+import { packButtonRows } from "../utilities/core/buttonRows.js";
 import { isNewsInteraction } from "../utilities/news/wizard.js";
 import { client } from "../index.js";
 import {
@@ -733,13 +734,15 @@ async function handleSelectCharacter(
           rankPainting,
           [
             ...rowSelects,
-            rowButtons,
-            ...buildAnalyticsEntry(
-              interaction.user.id,
-              userLocale,
-              agentIds.map((id) => ({ id })),
-              characters,
-            ),
+            ...packButtonRows([
+              rowButtons,
+              ...buildAnalyticsEntry(
+                interaction.user.id,
+                userLocale,
+                agentIds.map((id) => ({ id })),
+                characters,
+              ),
+            ]),
           ],
           profileStyle,
           userId,
@@ -804,18 +807,18 @@ async function handleSelectCharacter(
       );
 
       // ── Single-character view only needs a Homepage button. ──
-      const components: any[] = [...rowSelects];
+      const buttons: any[] = [];
       if (selectedCharacter)
-        components.push(
+        buttons.push(
           ...buildCombatEntry(interaction.user.id, userLocale, [
             selectedCharacter,
           ]),
         );
       if (selectedCharacter)
-        components.push(
+        buttons.push(
           ...buildDiscLeaderboardEntry([selectedCharacter], userLocale),
         );
-      components.push(
+      buttons.push(
         ...buildAnalyticsEntry(
           interaction.user.id,
           userLocale,
@@ -824,7 +827,7 @@ async function handleSelectCharacter(
         ),
       );
       if (characterId !== "main") {
-        components.push(
+        buttons.push(
           new ActionRowBuilder().addComponents(
             new ButtonBuilder()
               .setCustomId(`profile_MainPage-${userId}-${accountIndex}`)
@@ -833,6 +836,7 @@ async function handleSelectCharacter(
           ) as any,
         );
       }
+      const components: any[] = [...rowSelects, ...packButtonRows(buttons)];
 
       await interaction.editReply({
         content: commandTipContent(
