@@ -1151,3 +1151,21 @@ export async function drawFormalCharacterProfile(
 
 export const FORMAL_PROFILE_DIMENSIONS = { width: W, height: H } as const;
 export const FORMAL_PROFILE_FACE_THRESHOLDS = FORMAL_FACE_THRESHOLDS;
+
+/**
+ * The same art the formal profile card would use for an agent, with the
+ * main face's x (0–1). Pass the agent's name so the Wiki lookup can match.
+ */
+export async function loadAgentCardArt(
+  id: string,
+  name?: string,
+): Promise<{ image: any; faceX: number } | null> {
+  const character = { id, name_mi18n: name };
+  const art = await loadFormalCharacterArt(character);
+  if (!art.image || !art.identity) return null;
+  return {
+    image: art.image,
+    faceX: resolveFormalCharacterLayout(character, art.image, art.identity)
+      .faceX,
+  };
+}

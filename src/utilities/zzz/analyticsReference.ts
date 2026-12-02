@@ -15,6 +15,7 @@ import {
   matchReferenceRuns,
   type ReferenceSnapshot,
 } from "./analyticsSource.js";
+import { renderReferenceCard } from "./analyticsCard.js";
 
 type Character = {
   id: string | number;
@@ -347,9 +348,32 @@ export async function handleAnalyticsReference(interaction: ButtonInteraction) {
         return;
       }
     }
+    // Teams and builds are drawn as a card; the text fields stay as fallback.
+    const files: AttachmentBuilder[] = [];
+    if (run && (mode === "teams" || mode === "gear")) {
+      try {
+        const card = await renderReferenceCard({
+          run,
+          mode,
+          page,
+          total: runs.length,
+          locale,
+          roster: session.roster,
+        });
+        files.push(new AttachmentBuilder(card, { name: "reference.png" }));
+        embed
+          .setFields([])
+          .setDescription(null)
+          .setImage("attachment://reference.png");
+      } catch (error) {
+        console.error("[analytics-reference] card render failed", error);
+      }
+    }
     await interaction.editReply({
       embeds: [embed],
       components,
+      files,
+      attachments: [],
       allowedMentions: { parse: [] },
     });
   } catch (error) {
