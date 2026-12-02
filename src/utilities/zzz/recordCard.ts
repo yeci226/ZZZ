@@ -158,6 +158,54 @@ export function text(
   return ctx.measureText(value).width;
 }
 
+/** A number's paint: one colour, or colour stops run across (`h`) or down (`v`) the glyphs. */
+export type Paint = string | { dir: "h" | "v"; stops: string[] };
+
+/** Pale gold: a score at its cap, and the top-2% rank. */
+export const FULL_PAINT: Paint = { dir: "v", stops: ["#fff9e0", "#ffe08a", "#f2b955"] };
+
+/**
+ * Rank colours, taken from the game's five flame ribbons
+ * (icons/deadly/rankbg-1…5): top 1% foil, 2% gold (the ribbon's orange, lightened), 5% pink, 20% blue, rest grey.
+ */
+const RANK_PAINT: Paint[] = [
+  { dir: "h", stops: ["#95e4fe", "#a59cf6", "#f0fff4", "#ffdcae"] },
+  FULL_PAINT,
+  { dir: "v", stops: ["#ffd6f7", "#ff80e7", "#e24cc6"] },
+  { dir: "v", stops: ["#d6f5ff", "#62d4ff", "#2a9fe6"] },
+  { dir: "v", stops: ["#f1efec", "#b9b5b0", "#8a8681"] },
+];
+export function rankPaint(percent: number): Paint {
+  return RANK_PAINT[percent > 20 ? 4 : percent > 5 ? 3 : percent > 2 ? 2 : percent > 1 ? 1 : 0];
+}
+
+/** `text` with a paint; gradients span the drawn glyphs. Returns the drawn width. */
+export function paintText(
+  ctx: SKRSContext2D,
+  value: string,
+  x: number,
+  y: number,
+  size: number,
+  paint: Paint,
+  family: string,
+  align: "left" | "right" = "left",
+) {
+  if (typeof paint === "string") return text(ctx, value, x, y, size, paint, family, align);
+  ctx.font = `${size}px ${family}`;
+  const w = ctx.measureText(value).width;
+  const left = align === "right" ? x - w : x;
+  const g =
+    paint.dir === "h"
+      ? ctx.createLinearGradient(left, 0, left + w, 0)
+      : ctx.createLinearGradient(0, y - size * 0.74, 0, y);
+  paint.stops.forEach((stop, i) => g.addColorStop(i / (paint.stops.length - 1), stop));
+  ctx.fillStyle = g;
+  ctx.textAlign = align;
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(value, x, y);
+  return w;
+}
+
 export function contain(image: { width: number; height: number }, w: number, h: number) {
   const s = Math.min(w / image.width, h / image.height);
   return { w: image.width * s, h: image.height * s };
@@ -213,6 +261,8 @@ export function drawHeader(
     title: string;
     subtitle: string;
     score: unknown;
+    /** The total is at its cap. */
+    full?: boolean;
     stats: HeaderStat[];
   },
 ) {
@@ -232,7 +282,7 @@ export function drawHeader(
   }
   text(ctx, opts.title, P, 146, 60, THEME.text, f.title, "left", 640);
   text(ctx, opts.subtitle, P, 186, 18, THEME.muted, f.text);
-  text(ctx, fmt(opts.score), W - P, 136, 112, THEME.text, f.num, "right");
+  paintText(ctx, fmt(opts.score), W - P, 136, 112, opts.full ? FULL_PAINT : THEME.text, f.num, "right");
 
   // Right to left from the edge.
   let hx = W - P;
@@ -252,7 +302,7 @@ export function drawHeader(
       ctx.drawImage(stat.image, hx - 88, hy - 36, 88, 44);
       hx -= 88 + 28;
     } else {
-      hx -= text(ctx, `${stat.percent.toFixed(2)}%`, hx, hy, 34, THEME.text, f.num, "right") + 8;
+      hx -= paintText(ctx, `${stat.percent.toFixed(2)}%`, hx, hy, 34, rankPaint(stat.percent), f.num, "right") + 8;
       hx -= text(ctx, stat.label, hx, hy - 1, 22, THEME.secondary, f.medium, "right") + 32;
     }
   }
@@ -269,7 +319,7 @@ export function drawSectionLabel(
   const { width: W, pad: P } = CARD;
   const lw = text(ctx, label, P, y + 32, 22, THEME.text, f.medium);
   if (rank) {
-    const w = text(ctx, `${rank.percent.toFixed(2)}%`, W - P, y + 34, 30, THEME.text, f.num, "right");
+    const w = paintText(ctx, `${rank.percent.toFixed(2)}%`, W - P, y + 34, 30, rankPaint(rank.percent), f.num, "right");
     text(ctx, rank.label, W - P - w - 8, y + 33, 20, THEME.secondary, f.medium, "right");
   }
   return P + lw + 16;
@@ -481,6 +531,8 @@ export function drawRowPanel(ctx: SKRSContext2D, x: number, y: number, w: number
 
 export type RowResult = {
   score: unknown;
+  /** The score is at this room's cap. */
+  full?: boolean;
   /** Three stars (Deadly Assault) or a rating picture (Shiyu Defense node). */
   stars?: { count: number; on: Image | null; off: Image | null };
   rating?: Image | null;
@@ -507,7 +559,7 @@ export async function drawResultRow(
   await drawTeam(ctx, f, locale, team, x0, y, CARD.team, () => rounded(ctx, x0, y, w0, CARD.row, CARD.radius));
 
   const tx = x0 + CARD.team + 8 + 16;
-  text(ctx, fmt(result.score), tx, y + 94, 96, THEME.text, f.num);
+  paintText(ctx, fmt(result.score), tx, y + 94, 96, result.full ? FULL_PAINT : THEME.text, f.num);
   let bx = tx + 3 * 42 + 22;
   if (result.rating !== undefined) {
     bx = tx;

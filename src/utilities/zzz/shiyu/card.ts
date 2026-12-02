@@ -51,6 +51,8 @@ const RATING_FILE: Record<string, string> = {
   B: "rating-b",
 };
 const ICONS = path.resolve("src", "assets", "images", "icons", "shiyu");
+/** Score cap of one scored node (per player guides); the total counts three. */
+const NODE_CAP = 50000;
 const BANGBOO_RECTANGLE =
   "https://act-webstatic.hoyoverse.com/game_record/zzz/bangboo_rectangle_avatar/bangboo_rectangle_avatar_";
 
@@ -113,6 +115,7 @@ export async function drawShiyuCard(locale: string, hadalData: any): Promise<Buf
     title: copy.title,
     subtitle: [period !== null ? copy.period(period) : "", range].filter(Boolean).join("　"),
     score: info.brief?.score,
+    full: Number(info.brief?.score) >= NODE_CAP * 3,
     stats,
   });
 
@@ -131,6 +134,7 @@ export async function drawShiyuCard(locale: string, hadalData: any): Promise<Buf
         ]);
         await drawResultRow(ctx, f, locale, y, teamFromAvatars(node?.avatar_list), enemy, {
           score: node?.score,
+          full: Number(node?.score) >= NODE_CAP,
           rating,
           buff: node?.buffer?.title ? { name: String(node.buffer.title), icon: null } : null,
           buddy,

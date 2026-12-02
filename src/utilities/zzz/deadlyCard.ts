@@ -62,6 +62,8 @@ const COPY = {
 };
 
 const ICONS = path.resolve("src", "assets", "images", "icons", "deadly");
+/** Score cap of one Trial Mode room; the total counts three. Extreme Mode's cap is not known. */
+const ROOM_CAP = 65000;
 
 export async function drawDeadlyCard(
   locale: string,
@@ -105,6 +107,7 @@ export async function drawDeadlyCard(
     title: copy.title,
     subtitle: [period !== null ? copy.period(period) : "", range].filter(Boolean).join("　"),
     score: data?.total_score,
+    full: Number(data?.total_score) >= ROOM_CAP * 3,
     stats,
   });
 
@@ -118,6 +121,7 @@ export async function drawDeadlyCard(
     ]);
     await drawResultRow(ctx, f, locale, y, teamFromAvatars(battle?.avatar_list), enemy, {
       score: battle?.score,
+      full: on === star && Number(battle?.score) >= ROOM_CAP,
       stars: { count: Number(battle?.star ?? 0), on, off: dimStar },
       buff: buff?.name ? { name: String(buff.name), icon: buffIcon } : null,
       buddy,
