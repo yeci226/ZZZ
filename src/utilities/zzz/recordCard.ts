@@ -358,8 +358,25 @@ export function teamSlabs(x: number, y: number, width: number): Slab[] {
   }));
 }
 
-/** Short name: the part before "·" (skins and titles are dropped). */
-export const shortName = (name: string) => name.split(/[·・]/)[0].trim();
+/**
+ * Short name: the part before "·". For agents whose Chinese name is written
+ * as given·family ("雨果·維拉德"), languages that use a space or " - " instead
+ * are cut there too ("Hugo Vlad" → "Hugo", "Soldier 0 - Anby" → "Soldier 0").
+ */
+export function shortName(name: string, compound = false): string {
+  const cut = name.split(/[·・]/)[0].trim();
+  if (cut !== name.trim() || !compound) return cut;
+  const dash = cut.indexOf(" - ");
+  if (dash > 0) return cut.slice(0, dash).trim();
+  const space = cut.indexOf(" ");
+  return space > 0 ? cut.slice(0, space) : cut;
+}
+
+/** The agent's slab name in the reader's language. */
+export function slabName(id: string, locale: string): string {
+  const compound = /[·・]/.test(agentName(id, "tw") + agentName(id, "cn"));
+  return shortName(agentName(id, locale), compound);
+}
 
 type SlabArt = { cutout: Cutout; square: Image | null; icon: Image | null };
 async function slabArt(agent: TeamAgent): Promise<SlabArt> {
@@ -417,7 +434,7 @@ export function drawSlab(
   }
   const rank = `M${Number.isFinite(agent.rank) ? agent.rank : 0}`;
   const rw = text(ctx, rank, s.x + s.w - 10, fy, 18, THEME.slabRank, f.medium, "right");
-  const name = shortName(agentName(agent.id, locale));
+  const name = slabName(agent.id, locale);
   if (name) text(ctx, name, lx, fy, 18, THEME.slabText, f.medium, "left", s.x + s.w - 10 - rw - 8 - lx);
 }
 

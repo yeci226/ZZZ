@@ -36,7 +36,7 @@ jest.mock("../src/utilities/zzz/agentCutout.js", () => {
 
 import { drawDeadlyCard } from "../src/utilities/zzz/deadlyCard";
 import { drawShiyuCard } from "../src/utilities/zzz/shiyu/card";
-import { CARD, placeArt, teamSlabs } from "../src/utilities/zzz/recordCard";
+import { CARD, placeArt, shortName, teamSlabs } from "../src/utilities/zzz/recordCard";
 
 const DIR = path.resolve("previews", "record-cards");
 const deadly = () => JSON.parse(readFileSync(path.join(DIR, "deadly-p49.json"), "utf8"));
@@ -77,6 +77,14 @@ describe("record cards", () => {
     const fifth = data.hadal_info_v2.fitfh_layer_detail ?? data.hadal_info_v2.fifth_layer_detail;
     if (fifth?.layer_challenge_info_list?.[0]) fifth.layer_challenge_info_list[0].avatar_list = [avatar(9999)];
     expect(size(await drawShiyuCard("jp", data)).width).toBe(CARD.width);
+  });
+
+  it("shortens long names", () => {
+    expect(shortName("雨果·維拉德")).toBe("雨果");
+    expect(shortName("Hugo Vlad", true)).toBe("Hugo");
+    expect(shortName("Soldier 0 - Anby", true)).toBe("Soldier 0");
+    expect(shortName("Soldier 11")).toBe("Soldier 11");
+    expect(shortName("Astra Yao")).toBe("Astra Yao");
   });
 
   it("places art so it always covers its slab", () => {
