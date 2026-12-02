@@ -5,7 +5,7 @@
  *   node_modules/.bin/tsx src/scripts/prewarmAgentCutouts.ts
  *
  * Agents that are already cached are skipped. Exits non-zero only if nothing
- * could be fetched at all; agents nanoka lacks fall back to their square avatar.
+ * could be fetched at all; see docs/record-card-faces.md; agents nanoka lacks fall back to their square avatar.
  */
 import { agentCutout, knownAgentIds } from "../utilities/zzz/agentCutout.js";
 import { AGENT_FACES } from "../utilities/zzz/agentFaces.js";

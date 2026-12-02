@@ -1,4 +1,6 @@
 /**
+ * How to add a new agent: docs/record-card-faces.md.
+ *
  * Face box per agent cutout (data/zzz-cutouts/<id>.png, i.e. nanoka's M6
  * mindscape trimmed to its figures): [centre x, centre y, height], each as a
  * fraction of the cutout's width / height. The face runs from the hairline to
