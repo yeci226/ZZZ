@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 import {
   createCanvas,
@@ -60,6 +61,13 @@ const ASSETS = path.resolve("src", "assets");
 // ---------- fonts ----------
 export type Fonts = { title: string; text: string; medium: string; num: string };
 let reportFontsReady = false;
+let reportFallback = false;
+const SCRIPT_FALLBACKS = [
+  "/System/Library/Fonts/AppleSDGothicNeo.ttc",
+  "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+  "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+  "C:/Windows/Fonts/malgun.ttf",
+];
 /**
  * Title in the game's face, numbers in its number face; everything else in
  * Noto Sans TC 400/500, which stays legible small (the game's CJK face blurs).
@@ -77,12 +85,24 @@ export function cardFonts(locale: string): Fonts {
       } catch {
         // Falls back to the locale font below.
       }
+    // Noto Sans TC has no Hangul; without this, Korean text would fall
+    // through to the heavy display face. First regular system font found wins.
+    for (const file of SCRIPT_FALLBACKS)
+      try {
+        if (existsSync(file) && GlobalFonts.registerFromPath(file, "ZZZ Report Fallback")) {
+          reportFallback = true;
+          break;
+        }
+      } catch {
+        // Try the next one.
+      }
   }
   const locale_ = getZzzCanvasFont(locale);
+  const extra = reportFallback ? `"ZZZ Report Fallback", ` : "";
   return {
     title: locale_,
-    text: `"ZZZ Report Regular", ${locale_}`,
-    medium: `"ZZZ Report Medium", ${locale_}`,
+    text: `"ZZZ Report Regular", ${extra}${locale_}`,
+    medium: `"ZZZ Report Medium", ${extra}${locale_}`,
     num: getZzzOfficialNumberFont(locale),
   };
 }
