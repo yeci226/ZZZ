@@ -165,7 +165,10 @@ export async function handleDeadlyDraw(
         const v1 = await zzz.record
           .deadlyAssault(schedule)
           .catch(() => null);
-        if (v1 && !deadlyRecordsPending(v1) && v1.has_data !== false)
+        if (
+          (Array.isArray(v1?.list) && v1.list.length) ||
+          (Array.isArray(v1?.hard_list) && v1.hard_list.length)
+        )
           deadlyData = v1;
       }
       if (!deadlyData || deadlyData.has_data === false)
