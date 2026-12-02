@@ -169,9 +169,15 @@ export class AnalyticsSource {
     private fetchPayload: () => Promise<unknown> = async () =>
       (
         await axios.get(`${ANALYTICS_URL}/api/runs`, {
-          timeout: 12_000,
+          timeout: 30_000,
           maxContentLength: 20 * 1024 * 1024,
-          maxRedirects: 0,
+          // Since 2026-12 /api/runs answers 302 to a versioned /api/runs?v=…;
+          // follow it, but never off the analytics host.
+          maxRedirects: 3,
+          beforeRedirect: (options: { hostname?: string }) => {
+            if (options.hostname !== new URL(ANALYTICS_URL).hostname)
+              throw new Error(`analytics redirect to ${options.hostname}`);
+          },
         })
       ).data,
     private now = Date.now,

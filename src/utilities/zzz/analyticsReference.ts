@@ -345,7 +345,8 @@ export async function handleAnalyticsReference(interaction: ButtonInteraction) {
       components,
       allowedMentions: { parse: [] },
     });
-  } catch {
+  } catch (error) {
+    console.error("[analytics-reference]", error);
     const content = say(
       locale,
       "暫時無法取得外部參考資料，請稍後重試。",

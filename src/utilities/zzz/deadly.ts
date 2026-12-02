@@ -27,7 +27,10 @@ import {
   Image,
 } from "@napi-rs/canvas";
 import { join } from "path";
-import { drawDeadlyCombinedImage } from "./deadlyCombined.js";
+import {
+  deadlyRecordsPending,
+  drawDeadlyCombinedImage,
+} from "./deadlyCombined.js";
 import { deadlyPeriodNumber, saveDeadlyHistory } from "./recordCache.js";
 const DEADLY_DETAIL_V2_API =
   "https://sg-public-api.hoyolab.com/event/game_record_zzz/api/zzz/hadal_mem_detail_v2";
@@ -153,16 +156,29 @@ export async function handleDeadlyDraw(
         (await getUserLang(interaction.user.id)) ||
         toI18nLang(interaction.locale) ||
         "en";
-      const deadlyData =
+      let deadlyData =
         modeContext?.dataOverride ??
         ((await getDeadlyDetailV2(zzz, schedule)) ||
           (await zzz.record.deadlyAssault(schedule)));
+      // V2 can answer with score/stars but empty battle lists; try mem_detail.
+      if (!modeContext?.dataOverride && deadlyRecordsPending(deadlyData)) {
+        const v1 = await zzz.record
+          .deadlyAssault(schedule)
+          .catch(() => null);
+        if (v1 && !deadlyRecordsPending(v1) && v1.has_data !== false)
+          deadlyData = v1;
+      }
       if (!deadlyData || deadlyData.has_data === false)
         return failedReply(interaction, tr("NonData"), tr("NonDataDesc"));
       if (!modeContext?.dataOverride) {
         const abstractInfo = await getDeadlyAbstractInfo(zzz, schedule);
         if (abstractInfo) (deadlyData as any).abstract_info = abstractInfo;
-        if (modeContext?.db && modeContext.targetUserId) {
+        // Don't replace a saved record that has battle details with an empty one.
+        if (
+          modeContext?.db &&
+          modeContext.targetUserId &&
+          !deadlyRecordsPending(deadlyData)
+        ) {
           try {
             await saveDeadlyHistory(
               modeContext.db,

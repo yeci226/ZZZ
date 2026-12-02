@@ -487,6 +487,8 @@ const DISC_ICONS_DIR = "src/assets/images/icons/diskdrives";
 const NANOKA_BASE_URL = "https://static.nanoka.cc/assets/zzz";
 const HB_DATA_EQUIPMENT_URL =
   "https://git.mero.moe/dimbreath/ZenlessData/raw/branch/master/FileCfg/EquipmentTemplateTb.json";
+const ENKA_EQUIPMENTS_URL =
+  "https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/zzz/equipments.json";
 const HB_DATA_ITEM_URL =
   "https://git.mero.moe/dimbreath/ZenlessData/raw/branch/master/FileCfg/ItemTemplateTb.json";
 
@@ -615,6 +617,22 @@ async function fetchDiscIconMap(): Promise<Record<string, string>> {
     if (!result[key]) {
       result[key] = `${NANOKA_BASE_URL}/${iconFile}.webp`;
     }
+  }
+
+  // The datamined tables lag new versions; Enka's suit list is usually
+  // updated first ("/ui/zzz/SuitFoo.png" → nanoka "ItemSuitFoo_S.webp").
+  try {
+    const enka = await axios.get(ENKA_EQUIPMENTS_URL, { timeout: 15_000 });
+    for (const [suitId, suit] of Object.entries<any>(enka.data?.Suits ?? {})) {
+      const name = String(suit?.Icon ?? "").match(/\/Suit(\w+)\.png$/)?.[1];
+      if (!name) continue;
+      for (const rarity of ["S", "A", "B"]) {
+        result[`${suitId.slice(0, 3)}_${rarity}`] ??=
+          `${NANOKA_BASE_URL}/ItemSuit${name}_${rarity}.webp`;
+      }
+    }
+  } catch {
+    // Optional source; the datamined map above still applies.
   }
 
   return result;

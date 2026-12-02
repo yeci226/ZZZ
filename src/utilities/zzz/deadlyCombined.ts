@@ -116,6 +116,25 @@ function localText(locale: string): LocalText {
   };
 }
 
+export function deadlyRecordsPending(data: any): boolean {
+  const scored =
+    Number(data?.total_star ?? 0) > 0 || Number(data?.total_score ?? 0) > 0;
+  return (
+    scored &&
+    !(Array.isArray(data?.list) && data.list.length) &&
+    !(Array.isArray(data?.hard_list) && data.hard_list.length)
+  );
+}
+
+function deadlyPendingText(locale: string): string {
+  const normalized = locale.toLowerCase();
+  if (normalized === "tw" || normalized === "zh-tw")
+    return "官方尚未提供本期戰鬥明細，請稍後再查";
+  if (normalized === "cn" || normalized === "zh-cn")
+    return "官方尚未提供本期战斗明细，请稍后再查";
+  return "Battle details not yet available from HoYoLAB";
+}
+
 async function loadSafe(
   source: unknown,
   fallback?: string,
@@ -1109,6 +1128,13 @@ export async function drawDeadlyCombinedImage(
 ): Promise<Buffer> {
   const font = getZzzCanvasFont(userLocale);
   const labels = localText(userLocale);
+  // HoYoLAB sometimes returns the score and stars but no battle details for a
+  // few days after a period opens; say so instead of "no record".
+  if (deadlyRecordsPending(deadlyData)) {
+    const pending = deadlyPendingText(userLocale);
+    labels.noNormal = pending;
+    labels.noExtreme = pending;
+  }
   const canvas = createCanvas(WIDTH, HEIGHT);
   const ctx = canvas.getContext("2d");
   const extremeBattle = hasDeadlyExtremeMode(deadlyData)
