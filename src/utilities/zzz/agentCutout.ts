@@ -15,8 +15,15 @@ import { AGENT_FACES, type FaceBox } from "./agentFaces.js";
 export const CUTOUT_DIR = path.resolve("data", "zzz-cutouts");
 const NANOKA = "https://static.nanoka.cc/assets/zzz";
 const ASSETS = path.resolve("src", "assets");
-/** Agents nanoka has no mindscape cutout for (1551 follows the protagonist): HoYoWiki's art, as on the profile. */
-const WIKI_ART = new Set(["1551"]);
+/**
+ * Agents nanoka has no mindscape cutout for. 1551 follows the protagonist, so
+ * its full mindscape exists per protagonist; the Fandom wiki has both as
+ * transparent art (the other is Mindscape_Pyrois_Full_Belle.png).
+ */
+const OTHER_SOURCE: Record<string, string> = {
+  "1551":
+    "https://static.wikia.nocookie.net/zenless-zone-zero/images/7/75/Mindscape_Pyrois_Full_Wise.png/revision/latest?format=original",
+};
 
 type AgentNames = Record<string, Record<string, { name: string; color?: string }>>;
 let agentNames: AgentNames | undefined;
@@ -56,20 +63,11 @@ export async function loadCutoutImage(id: string): Promise<Image | null> {
   if (!/^\d{4}$/.test(id)) return null;
   const file = path.join(CUTOUT_DIR, `${id}.png`);
   if (fs.existsSync(file)) return loadImage(file);
-  const wiki = WIKI_ART.has(id) ? await loadAgentCardArt(id, agentInfo(id)?.name?.split("·")[0]) : null;
-  if (WIKI_ART.has(id) && !wiki) return null;
-  const source: Image = wiki
-    ? wiki.image
-    : await loadImage(
-        Buffer.from(
-          (
-            await axios.get(`${NANOKA}/Mindscape_${id}_3.webp`, {
-              responseType: "arraybuffer",
-              timeout: 20_000,
-            })
-          ).data,
-        ),
-      );
+  const response = await axios.get(OTHER_SOURCE[id] ?? `${NANOKA}/Mindscape_${id}_3.webp`, {
+    responseType: "arraybuffer",
+    timeout: 20_000,
+  });
+  const source = await loadImage(Buffer.from(response.data));
   const scan = createCanvas(source.width, source.height).getContext("2d");
   scan.drawImage(source, 0, 0);
   const { data } = scan.getImageData(0, 0, source.width, source.height);
