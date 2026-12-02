@@ -8,7 +8,7 @@
  * labelled grid: height = 1.9 x the eye-chin distance, centre 10% of the way
  * from the eyes to the chin. Checked on an overview sheet of every agent at the
  * record card's slab size (src/scripts/previewAgentFaces.ts). Agents without a
- * face (1471 is a mech) use the part that reads as one; 1551 has no cutout.
+ * face (1471 is a mech, 1551 wears a helm) use the part that reads as one; 1551 has no mindscape art, so its box is on the bundled full-body cutout.
  */
 export type FaceBox = readonly [x: number, y: number, h: number];
 
@@ -58,7 +58,7 @@ export const AGENT_FACES: Record<string, FaceBox> = {
   "1441": [0.651, 0.238, 0.305],
   "1451": [0.157, 0.543, 0.306],
   "1461": [0.572, 0.263, 0.263],
-  "1471": [0.532, 0.434, 0.266],
+  "1471": [0.735, 0.22, 0.4],
   "1481": [0.593, 0.293, 0.289],
   "1491": [0.472, 0.299, 0.359],
   "1501": [0.499, 0.387, 0.277],
@@ -66,6 +66,7 @@ export const AGENT_FACES: Record<string, FaceBox> = {
   "1521": [0.399, 0.371, 0.312],
   "1531": [0.557, 0.15, 0.298],
   "1541": [0.812, 0.27, 0.345],
+  "1551": [0.555, 0.15, 0.15],
   "1561": [0.376, 0.224, 0.242],
   "1571": [0.427, 0.367, 0.233],
   "1581": [0.544, 0.265, 0.219],
