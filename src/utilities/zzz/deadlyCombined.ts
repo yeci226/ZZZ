@@ -126,7 +126,7 @@ export function deadlyRecordsPending(data: any): boolean {
   );
 }
 
-function deadlyPendingText(locale: string): string {
+export function deadlyPendingText(locale: string): string {
   const normalized = locale.toLowerCase();
   if (normalized === "tw" || normalized === "zh-tw")
     return "官方尚未提供本期戰鬥明細，請稍後再查";
@@ -135,7 +135,7 @@ function deadlyPendingText(locale: string): string {
   return "Battle details not yet available from HoYoLAB";
 }
 
-async function loadSafe(
+export async function loadSafe(
   source: unknown,
   fallback?: string,
 ): Promise<Image | null> {
@@ -187,7 +187,7 @@ function clipRoundedRect(
   ctx.clip();
 }
 
-function drawCover(
+export function drawCover(
   ctx: SKRSContext2D,
   image: Image,
   x: number,
@@ -211,7 +211,7 @@ function drawCover(
   );
 }
 
-function drawContain(
+export function drawContain(
   ctx: SKRSContext2D,
   image: Image,
   x: number,
@@ -297,7 +297,7 @@ function truncateText(
   return `${result}…`;
 }
 
-function percentFromRawRank(raw: unknown): number | null {
+export function percentFromRawRank(raw: unknown): number | null {
   const value = Number(raw);
   if (!Number.isFinite(value) || value <= 0) return null;
   // Both API rank fields use hundredths of a percent, including the top 1%.
@@ -454,7 +454,7 @@ export function layoutRichTextLines(
   return lines;
 }
 
-function drawRichTextLines(
+export function drawRichTextLines(
   ctx: SKRSContext2D,
   lines: RichTextToken[][],
   x: number,

@@ -1,0 +1,723 @@
+// THROWAWAY SPIKE — look test for the record cards. Not wired into the bot.
+import path from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createCanvas, GlobalFonts, type Image, type SKRSContext2D } from "@napi-rs/canvas";
+import {
+  getDeadlyRankFromAbstract,
+  loadSafe,
+  percentFromRawRank,
+} from "./src/utilities/zzz/deadlyCombined.ts";
+import { deadlyPeriodNumber } from "./src/utilities/zzz/recordCache.ts";
+import {
+  ensureZzzCanvasFonts,
+  getZzzCanvasFont,
+  getZzzOfficialNumberFont,
+} from "./src/utilities/zzz/canvasFonts.ts";
+import { safeAccent } from "./src/utilities/zzz/profileColors.ts";
+import { agentCutout, agentInfo } from "./src/utilities/zzz/agentCutout.ts";
+import { loadAgentCardArt } from "./src/utilities/zzz/profileCharacterFormal.ts";
+
+type Theme = {
+  bg: string;
+  panel: string;
+  line: string;
+  text: string;
+  secondary: string;
+  muted: string;
+  up: string;
+  down: string;
+  boss: string;
+};
+const THEMES: Record<string, Theme> = {
+  dark: {
+    bg: "#1c1c1e",
+    panel: "#26262a",
+    line: "rgba(255,255,255,0.07)",
+    text: "#eeece8",
+    secondary: "#b0aeb4",
+    muted: "#7d7b84",
+    up: "#84c79b",
+    down: "#e09090",
+    boss: "#17171a",
+  },
+  soft: {
+    bg: "#d6d2cb",
+    panel: "#e6e2db",
+    line: "rgba(0,0,0,0.08)",
+    text: "#1d1c1b",
+    secondary: "#54514c",
+    muted: "#858179",
+    up: "#2f7d4c",
+    down: "#b04545",
+    boss: "#2c2b2d",
+  },
+};
+
+const W = 1280;
+const P = 40;
+const ROW = 200;
+const TILE = 160;
+const BOSS = 236;
+const ASSETS = path.resolve("src", "assets");
+const ELEMENT_ICON: Record<number, string> = { 200: "physic", 201: "fire", 202: "ice", 203: "thunder", 205: "ether" };
+
+let FONT = "";
+let SMALL = "";
+let MEDIUM = "";
+let NUM = "";
+const pad2 = (n: number) => String(n).padStart(2, "0");
+const fmt = (n: unknown) => Number(n ?? 0).toLocaleString("en-US");
+const dateLabel = (t: any) => (t?.month ? `${pad2(t.month)}.${pad2(t.day)}` : "");
+const timeLabel = (t: any) => (t?.year ? `${pad2(t.month)}.${pad2(t.day)} ${pad2(t.hour)}:${pad2(t.minute)}` : "");
+
+function rounded(ctx: SKRSContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function text(ctx: SKRSContext2D, v: string, x: number, y: number, size: number, color: string, family = FONT, align: CanvasTextAlign = "left", max?: number) {
+  let px = size;
+  ctx.font = `${px}px ${family}`;
+  while (max && px > 11 && ctx.measureText(v).width > max) ctx.font = `${--px}px ${family}`;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(v, x, y);
+  return ctx.measureText(v).width;
+}
+function wrap(ctx: SKRSContext2D, v: string, size: number, max: number, lines: number) {
+  ctx.font = `${size}px ${FONT}`;
+  const out: string[] = [];
+  let cur = "";
+  for (const ch of v) {
+    if (ctx.measureText(cur + ch).width > max) {
+      out.push(cur);
+      cur = ch;
+      if (out.length === lines) break;
+    } else cur += ch;
+  }
+  if (out.length < lines && cur) out.push(cur);
+  else if (out.length === lines) out[lines - 1] = out[lines - 1].slice(0, -1) + "…";
+  return out;
+}
+function contain(image: Image, w: number, h: number) {
+  const s = Math.min(w / image.width, h / image.height);
+  return { w: image.width * s, h: image.height * s };
+}
+function cover(ctx: SKRSContext2D, image: Image, x: number, y: number, w: number, h: number) {
+  const s = Math.max(w / image.width, h / image.height);
+  ctx.drawImage(image, x + (w - image.width * s) / 2, y + (h - image.height * s) / 2, image.width * s, image.height * s);
+}
+
+async function agentTile(ctx: SKRSContext2D, T: Theme, avatar: any, x: number, y: number) {
+  const id = String(avatar?.id ?? "");
+  const element = Number(avatar?.element_type);
+  const accent = safeAccent(agentInfo(id)?.color, element);
+  const [art, icon] = await Promise.all([
+    agentCutout(id),
+    loadSafe(path.join(ASSETS, "images/icons/element", `${ELEMENT_ICON[element] ?? "physic"}.webp`)),
+  ]);
+  ctx.save();
+  rounded(ctx, x, y, TILE, TILE, 12);
+  ctx.clip();
+  ctx.fillStyle = "#2a2a2e";
+  ctx.fillRect(x, y, TILE, TILE);
+  const tint = ctx.createLinearGradient(0, y, 0, y + TILE);
+  tint.addColorStop(0, `${accent}88`);
+  tint.addColorStop(1, `${accent}22`);
+  ctx.fillStyle = tint;
+  ctx.fillRect(x, y, TILE, TILE);
+  if (art) {
+    const scale = (TILE * 1.04) / art.image.height;
+    const dw = art.image.width * scale;
+    const left = Math.min(0, Math.max(TILE - dw, TILE / 2 - art.faceX * dw));
+    ctx.drawImage(art.image, x + left, y, dw, art.image.height * scale);
+  } else {
+    const square = await loadSafe(avatar?.role_square_url);
+    if (square) {
+      const r = contain(square, TILE, TILE);
+      ctx.drawImage(square, x + (TILE - r.w) / 2, y + TILE - r.h, r.w, r.h);
+    }
+  }
+  const shade = ctx.createLinearGradient(0, y + TILE * 0.62, 0, y + TILE);
+  shade.addColorStop(0, "rgba(0,0,0,0)");
+  shade.addColorStop(1, "rgba(0,0,0,0.72)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(x, y, TILE, TILE);
+  ctx.restore();
+  if (icon) ctx.drawImage(icon, x + TILE - 30, y + 10, 20, 20);
+  const w = text(ctx, `M${Number(avatar?.rank ?? 0)}`, x + 12, y + TILE - 12, 20, "#ffffff", NUM);
+  const level = Number(avatar?.level ?? 0);
+  if (level && level < 60) text(ctx, `Lv.${level}`, x + 20 + w, y + TILE - 12, 15, "rgba(255,255,255,0.75)", SMALL);
+}
+
+async function battleRow(ctx: SKRSContext2D, T: Theme, battle: any, y: number, star: Image | null, dimStar: Image | null) {
+  const boss = battle?.boss?.[0];
+  const buff = battle?.buffer?.[0];
+  const [bossImage, bossBg, buffIcon, buddy] = await Promise.all([
+    loadSafe(boss?.icon),
+    loadSafe(boss?.bg_icon),
+    loadSafe(buff?.icon),
+    loadSafe(battle?.buddy?.bangboo_rectangle_url),
+  ]);
+  const x0 = P;
+  const w0 = W - P * 2;
+  rounded(ctx, x0, y, w0, ROW, 16);
+  ctx.fillStyle = T.panel;
+  ctx.fill();
+
+  // Boss: full-bleed on the left end of the panel, in its own colours.
+  ctx.save();
+  rounded(ctx, x0, y, w0, ROW, 16);
+  ctx.clip();
+  ctx.beginPath();
+  ctx.rect(x0, y, BOSS, ROW);
+  ctx.clip();
+  ctx.fillStyle = T.boss;
+  ctx.fillRect(x0, y, BOSS, ROW);
+  if (bossImage) {
+    const r = contain(bossImage, BOSS, ROW);
+    ctx.drawImage(bossImage, x0 + (BOSS - r.w) / 2, y + ROW - r.h, r.w, r.h);
+  }
+  ctx.restore();
+
+  // Boss name, buff and what it does, when it was cleared.
+  const tx = x0 + BOSS + 20;
+  const tw = 212;
+  const top = y + 20;
+  const nameLines = wrap(ctx, String(boss?.name ?? ""), 21, tw, 2);
+  nameLines.forEach((l, i) => text(ctx, l, tx, top + 22 + i * 28, 21, T.text));
+  let by = top + 22 + nameLines.length * 28 + 6;
+  if (buff?.name) {
+    if (buffIcon) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(tx + 11, by - 5, 12, 0, Math.PI * 2);
+      ctx.fillStyle = "#2b2b30";
+      ctx.fill();
+      ctx.restore();
+      ctx.drawImage(buffIcon, tx + 1, by - 15, 20, 20);
+    }
+    text(ctx, String(buff.name), tx + 30, by, 17, T.secondary, MEDIUM, "left", tw - 30);
+  }
+  text(ctx, timeLabel(battle?.challenge_time), tx, y + ROW - 22, 15, T.muted, SMALL);
+
+  // Team.
+  const ax = tx + tw + 20;
+  const avatars = Array.isArray(battle?.avatar_list) ? battle.avatar_list.slice(0, 3) : [];
+  for (const [i, avatar] of avatars.entries()) await agentTile(ctx, T, avatar, ax + i * (TILE + 8), top);
+
+  // Score, stars, Bangboo.
+  const right = x0 + w0 - 24;
+  text(ctx, fmt(battle?.score), right, top + 46, 52, T.text, NUM, "right");
+  const stars = Math.max(0, Math.min(3, Number(battle?.star ?? 0)));
+  for (let i = 0; i < 3; i++) {
+    const icon = i < stars ? star : dimStar;
+    if (icon) ctx.drawImage(icon, right - 3 * 30 + i * 30 + 4, top + 60, 26, 26);
+  }
+  if (buddy) {
+    const r = contain(buddy, 64, 64);
+    ctx.drawImage(buddy, right - r.w, y + ROW - 20 - r.h, r.w, r.h);
+  }
+}
+
+async function draw(T: Theme, data: any, previous: { period: number; score: number } | null) {
+  ensureZzzCanvasFonts();
+  FONT = getZzzCanvasFont("tw");
+  NUM = getZzzOfficialNumberFont("tw");
+  for (const [w, fam] of [["400", "ZZZ Report Regular"], ["500", "ZZZ Report Medium"]])
+    GlobalFonts.registerFromPath(path.join(ASSETS, "fonts", "noto", `NotoSansTC-${w}.ttf`), fam);
+  SMALL = `"ZZZ Report Regular", ${FONT}`;
+  MEDIUM = `"ZZZ Report Medium", ${FONT}`;
+  const extreme = data?.hard_list?.[0] ?? null;
+  const trial = (data?.list ?? []).slice(0, 3);
+  const [star, hardStar, dimStar, playerIcon] = await Promise.all([
+    loadSafe(path.join(ASSETS, "images/icons/deadly/star.png")),
+    loadSafe(path.join(ASSETS, "images/icons/deadly/star_hard.png")),
+    loadSafe(path.join(ASSETS, "images/icons/deadly/star_dark.png")),
+    loadSafe(data?.avatar_icon),
+  ]);
+  const HEADER = 200;
+  const LABEL = 52;
+  const GAP = 12;
+  const height = HEADER + (extreme ? LABEL + ROW + 20 : 0) + LABEL + trial.length * (ROW + GAP) - GAP + P;
+  const canvas = createCanvas(W, height);
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.fillStyle = T.bg;
+  ctx.fillRect(0, 0, W, height);
+
+  // Header: who, what, which period — and the number that matters.
+  let nx = P;
+  if (playerIcon) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(P + 18, 54, 18, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(playerIcon, P, 36, 36, 36);
+    ctx.restore();
+    nx = P + 48;
+  }
+  text(ctx, String(data?.nick_name ?? ""), nx, 61, 19, T.secondary, MEDIUM);
+  text(ctx, "危局強襲戰", P, 132, 50, T.text);
+  const period = deadlyPeriodNumber(data?.zone_id ?? data?.schedule_id) ?? 0;
+  text(ctx, `第 ${period} 期　${dateLabel(data?.start_time)} – ${dateLabel(data?.end_time)}`, P, 168, 18, T.muted, SMALL);
+
+  const sw = text(ctx, fmt(data?.total_score), W - P, 122, 92, T.text, NUM, "right");
+  text(ctx, "總得分", W - P - sw - 16, 122, 17, T.muted, SMALL, "right");
+  // Stats under the score, right-aligned, read left to right.
+  const parts: [string, string, string][] = [];
+  const tRank = percentFromRawRank(getDeadlyRankFromAbstract(data?.abstract_info, "normal") ?? data?.rank_percent);
+  const hRank = percentFromRawRank(getDeadlyRankFromAbstract(data?.abstract_info, "extreme") ?? data?.hard_rank_percent);
+  if (tRank !== null) parts.push(["試煉", `前 ${tRank.toFixed(2)}%`, T.text]);
+  if (hRank !== null && extreme) parts.push(["絕境", `前 ${hRank.toFixed(2)}%`, T.text]);
+  if (previous) {
+    const diff = Number(data?.total_score ?? 0) - previous.score;
+    parts.push([`比第 ${previous.period} 期`, `${diff >= 0 ? "+" : "−"}${fmt(Math.abs(diff))}`, diff >= 0 ? T.up : T.down]);
+  }
+  let rx = W - P;
+  for (const [label, value, color] of parts.reverse()) {
+    rx -= text(ctx, value, rx, 166, 18, color, MEDIUM, "right");
+    rx -= text(ctx, `${label} `, rx, 166, 18, T.muted, SMALL, "right") + 28;
+  }
+
+  const section = (y: number, label: string, icon: Image | null, count: number) => {
+    text(ctx, label, P, y + 34, 22, T.text);
+    const cw = text(ctx, `× ${count}`, W - P, y + 34, 19, T.secondary, NUM, "right");
+    if (icon) ctx.drawImage(icon, W - P - cw - 32, y + 14, 24, 24);
+  };
+  let y = HEADER;
+  if (extreme) {
+    section(y, "絕境模式", hRank);
+    y += LABEL;
+    await battleRow(ctx, T, extreme, y, hardStar, dimStar);
+    y += ROW + 20;
+  }
+  section(y, "試煉模式", null);
+  y += LABEL;
+  for (const battle of trial) {
+    await battleRow(ctx, T, battle, y, star, dimStar);
+    y += ROW + GAP;
+  }
+  return canvas.toBuffer("image/png");
+}
+
+// ---------- variant 2: the team's art is the row ----------
+const R2 = 208; // row height
+const SL = 44; // slant
+let ARTW = 610;
+let RX0 = P;
+let RW0 = W - P * 2;
+let LABEL_MODE: "name" | "bare" = "name"; // art block width (incl. slant)
+/** The picture without its transparent margins. */
+function trimmed(image: Image) {
+  const c = createCanvas(image.width, image.height);
+  const g = c.getContext("2d");
+  g.drawImage(image, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data;
+  let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+  for (let y = 0; y < c.height; y++)
+    for (let x = 0; x < c.width; x++)
+      if (d[(y * c.width + x) * 4 + 3] > 16) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+  if (x1 <= x0 || y1 <= y0) return c;
+  const o = createCanvas(x1 - x0 + 1, y1 - y0 + 1);
+  o.getContext("2d").drawImage(c, -x0, -y0);
+  return o;
+}
+// Face box per cutout, measured by eye on a gridded sheet: centre x, centre y, height (all 0–1 of the image).
+const FACE: Record<string, [number, number, number]> = {
+  "1581": [0.54, 0.25, 0.22],
+  "1641": [0.27, 0.5, 0.3],
+  "1561": [0.365, 0.2, 0.22],
+  "1511": [0.42, 0.32, 0.26],
+  "1411": [0.63, 0.6, 0.26],
+  "1091": [0.58, 0.46, 0.3],
+  "1491": [0.43, 0.28, 0.26],
+  "1431": [0.335, 0.37, 0.24],
+  "1481": [0.58, 0.28, 0.28],
+  "1341": [0.52, 0.6, 0.42],
+};
+let ART_MODE: "cut" | "bg" | "pop" = "cut";
+const POP = 24;
+function slabPath(ctx: SKRSContext2D, x: number, y: number, w: number, h: number, first: boolean, up = 0) {
+  // Same lean for every edge; `up` extends the shape above the row along that lean.
+  const k = SL / h;
+  ctx.beginPath();
+  ctx.moveTo(first ? x : x + SL + up * k, y - up);
+  ctx.lineTo(x + w + SL + up * k, y - up);
+  ctx.lineTo(x + w, y + h);
+  ctx.lineTo(x, y + h);
+  ctx.closePath();
+}
+async function artRow(ctx: SKRSContext2D, T: Theme, battle: any, y: number, star: Image | null, dimStar: Image | null, hard: boolean) {
+  const boss = battle?.boss?.[0];
+  const buff = battle?.buffer?.[0];
+  const avatars = Array.isArray(battle?.avatar_list) ? battle.avatar_list.slice(0, 3) : [];
+  const [bossImage, buffIcon, buddy, ...arts] = await Promise.all([
+    boss?.icon ? loadSafe(boss.icon) : Promise.resolve(null),
+    buff?.icon ? loadSafe(buff.icon) : Promise.resolve(null),
+    loadSafe(battle?.buddy?.bangboo_rectangle_url),
+    ...avatars.map((a: any) => {
+      const id = String(a?.id ?? "");
+      return ART_MODE === "bg" ? loadAgentCardArt(id, agentInfo(id)?.name).catch(() => null) : agentCutout(id);
+    }),
+  ]);
+  const x0 = RX0;
+  const w0 = RW0;
+  const rx = x0 + ARTW + 8;
+  const teamOnly = Boolean(battle?.__teamOnly);
+
+  // Panel, with the boss behind the result.
+  ctx.save();
+  rounded(ctx, x0, y, w0, R2, 18);
+  ctx.clip();
+  ctx.fillStyle = T.panel;
+  ctx.fillRect(x0, y, w0, R2);
+  if (bossImage) {
+    const r = contain(bossImage, 300, R2 + 40);
+    ctx.globalAlpha = 0.85;
+    ctx.drawImage(bossImage, x0 + w0 - r.w + 20, y + R2 - r.h + 20, r.w, r.h);
+    ctx.globalAlpha = 1;
+    const bl = x0 + w0 - r.w + 20;
+    const veil = ctx.createLinearGradient(bl - 2, 0, bl + 110, 0);
+    veil.addColorStop(0, T.panel);
+    veil.addColorStop(1, "rgba(38,38,42,0)");
+    ctx.fillStyle = veil;
+    ctx.fillRect(bl - 2, y, 114, R2);
+  }
+  ctx.restore();
+
+  // Team.
+  const GAP = 6;
+  const pw = (ARTW - SL - GAP * 2) / 3;
+  for (const [i, avatar] of avatars.entries()) {
+    const id = String(avatar?.id ?? "");
+    const element = Number(avatar?.element_type);
+    const accent = safeAccent(agentInfo(id)?.color, element);
+    const art = arts[i] as any;
+    const px = x0 + i * (pw + GAP);
+    const first = i === 0;
+    const cx = px + (pw + SL) / 2;
+    ctx.save();
+    if (ART_MODE !== "pop") {
+      rounded(ctx, x0, y, w0, R2, 18);
+      ctx.clip();
+    }
+    // Ground.
+    ctx.save();
+    slabPath(ctx, px, y, pw, R2, first);
+    ctx.clip();
+    if (ART_MODE === "pop") {
+      ctx.fillStyle = "#1a1a1d";
+      ctx.fillRect(px, y, pw + SL, R2);
+      const glow = ctx.createRadialGradient(cx, y + R2 * 0.42, 10, cx, y + R2 * 0.42, pw * 0.85);
+      glow.addColorStop(0, `${accent}cc`);
+      glow.addColorStop(1, `${accent}00`);
+      ctx.fillStyle = glow;
+      ctx.fillRect(px, y, pw + SL, R2);
+    } else if (ART_MODE === "cut") {
+      ctx.fillStyle = "#1a1a1d";
+      ctx.fillRect(px, y, pw + SL, R2);
+      const glow = ctx.createRadialGradient(cx, y + R2 * 0.42, 10, cx, y + R2 * 0.42, pw * 0.85);
+      glow.addColorStop(0, `${accent}cc`);
+      glow.addColorStop(1, `${accent}00`);
+      ctx.fillStyle = glow;
+      ctx.fillRect(px, y, pw + SL, R2);
+    } else {
+      ctx.fillStyle = "#e9e6e1";
+      ctx.fillRect(px, y, pw + SL, R2);
+    }
+    ctx.restore();
+    // Art.
+    const up = ART_MODE === "pop" ? POP : 0;
+    ctx.save();
+    slabPath(ctx, px, y, pw, R2, first, up);
+    ctx.clip();
+    const face = FACE[id];
+    if (art && face && ART_MODE === "cut") {
+      // Every face the same size, at the same spot in its slab.
+      // Filling the slab comes first; the face is placed as close to its spot as that allows.
+      const sw = pw + SL;
+      const scale = Math.max((R2 * 0.44) / (face[2] * art.image.height), R2 / art.image.height, sw / art.image.width);
+      const dw = art.image.width * scale;
+      const dh = art.image.height * scale;
+      const left = Math.min(px, Math.max(px + sw - dw, cx - face[0] * dw));
+      const top = Math.min(y, Math.max(y + R2 - dh, y + R2 * 0.43 - face[1] * dh));
+      ctx.drawImage(art.image, left, top, dw, dh);
+    } else if (art) {
+      const zoom = ART_MODE === "pop" ? 1.12 : 1.5;
+      const scale = Math.max(((R2 + up) * zoom) / art.image.height, (pw + SL) / art.image.width);
+      const dw = art.image.width * scale;
+      const dh = art.image.height * scale;
+      const left = Math.min(px, Math.max(px + pw + SL - dw, cx - art.faceX * dw));
+      ctx.drawImage(art.image, left, y - up - (dh - (R2 + up)) * (ART_MODE === "pop" ? 0.25 : 0.14), dw, dh);
+    }
+    const shade = ctx.createLinearGradient(0, y + R2 * 0.62, 0, y + R2);
+    shade.addColorStop(0, "rgba(0,0,0,0)");
+    shade.addColorStop(1, "rgba(0,0,0,0.8)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(px, y, pw + SL, R2);
+    ctx.restore();
+    ctx.restore();
+    // One quiet line at the foot: element, short name, mindscape — all the same size.
+    const icon = await loadSafe(path.join(ASSETS, "images/icons/element", `${ELEMENT_ICON[element] ?? "physic"}.webp`));
+    const fy = y + R2 - 15;
+    let lx = px + 14;
+    if (icon) {
+      ctx.drawImage(icon, lx, fy - 17, 20, 20);
+      lx += 26;
+    }
+    const rank = `M${Number(avatar?.rank ?? 0)}`;
+    if (LABEL_MODE === "name") {
+      const short = String(agentInfo(id)?.name ?? "").split(/[·・]/)[0].trim();
+      text(ctx, short, lx, fy, 18, "#ffffff", MEDIUM);
+      text(ctx, rank, px + pw - 10, fy, 18, "rgba(255,255,255,0.78)", MEDIUM, "right");
+    } else {
+      text(ctx, rank, lx, fy, 18, "#ffffff", MEDIUM);
+    }
+  }
+
+  if (teamOnly) {
+    if (buddy) {
+      const b = trimmed(buddy);
+      const r = contain(b as any, 88, 104);
+      const bcx = (x0 + ARTW + x0 + w0) / 2 - 10;
+      ctx.drawImage(b, bcx - r.w / 2, y + R2 - 16 - r.h, r.w, r.h);
+    }
+    return;
+  }
+  // Result: score, then stars and the chosen buff, then what was fought and when.
+  const tx = rx + 16;
+  text(ctx, fmt(battle?.score), tx, y + 94, 96, T.text, NUM);
+  const stars = Math.max(0, Math.min(3, Number(battle?.star ?? 0)));
+  let bx = tx + 3 * 42 + 22;
+  if (battle?.__rating) {
+    const rt = trimmed(battle.__rating);
+    const rr = contain(rt as any, 90, 40);
+    ctx.drawImage(rt, tx, y + 106, rr.w, rr.h);
+    bx = tx + rr.w + 20;
+  } else
+    for (let i = 0; i < 3; i++) {
+      const icon = i < stars ? star : dimStar;
+      if (icon) ctx.drawImage(icon, tx + i * 42, y + 106, 38, 38);
+    }
+  let ex = bx;
+  if (buff?.name) {
+    if (buffIcon) {
+      ctx.drawImage(buffIcon, bx, y + 109, 32, 32);
+      ex += 40;
+    }
+    ex += text(ctx, String(buff.name), ex, y + 132, 20, T.text, MEDIUM) + 26;
+  }
+  if (buddy) {
+    const b = trimmed(buddy);
+    const r = contain(b as any, 60, 50);
+    ctx.drawImage(b, ex, y + 125 - r.h / 2, r.w, r.h);
+  }
+  text(ctx, String(boss?.name ?? ""), tx, y + 172, 19, T.secondary, MEDIUM, "left", 300);
+  text(ctx, timeLabel(battle?.challenge_time), tx, y + 195, 15, T.muted, SMALL);
+  void hard;
+}
+
+async function drawArt(T: Theme, data: any, previous: { period: number; score: number } | null) {
+  ensureZzzCanvasFonts();
+  FONT = getZzzCanvasFont("tw");
+  NUM = getZzzOfficialNumberFont("tw");
+  for (const [w, fam] of [["400", "ZZZ Report Regular"], ["500", "ZZZ Report Medium"]])
+    GlobalFonts.registerFromPath(path.join(ASSETS, "fonts", "noto", `NotoSansTC-${w}.ttf`), fam);
+  SMALL = `"ZZZ Report Regular", ${FONT}`;
+  MEDIUM = `"ZZZ Report Medium", ${FONT}`;
+  const extreme = data?.hard_list?.[0] ?? null;
+  const trial = (data?.list ?? []).slice(0, 3);
+  const [star, hardStar, dimStar, playerIcon] = await Promise.all([
+    loadSafe(path.join(ASSETS, "images/icons/deadly/star.png")),
+    loadSafe(path.join(ASSETS, "images/icons/deadly/star_hard.png")),
+    loadSafe(path.join(ASSETS, "images/icons/deadly/star_dark.png")),
+    loadSafe(data?.avatar_icon),
+  ]);
+  const HEADER = 228;
+  const LABEL = ART_MODE === "pop" ? 50 + POP : 50;
+  const GAP = ART_MODE === "pop" ? 12 + POP : 12;
+  const height = HEADER + (extreme ? LABEL + R2 + 16 : 0) + LABEL + trial.length * (R2 + GAP) - GAP + P;
+  const canvas = createCanvas(W, height);
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.fillStyle = T.bg;
+  ctx.fillRect(0, 0, W, height);
+
+  // Header: the Latin name set huge and faint behind, as the game does.
+  ctx.save();
+  ctx.font = `112px ${NUM}`;
+  const scoreW = ctx.measureText(fmt(data?.total_score)).width;
+  ctx.beginPath();
+  ctx.rect(0, 0, W - P - scoreW - 36, HEADER);
+  ctx.clip();
+  ctx.globalAlpha = 0.05;
+  ctx.restore();
+  let nx = P;
+  if (playerIcon) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(P + 18, 56, 18, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(playerIcon, P, 38, 36, 36);
+    ctx.restore();
+    nx = P + 48;
+  }
+  text(ctx, String(data?.nick_name ?? ""), nx, 63, 19, T.secondary, MEDIUM);
+  text(ctx, "危局強襲戰", P, 146, 60, T.text);
+  const period = deadlyPeriodNumber(data?.zone_id ?? data?.schedule_id) ?? 0;
+  text(ctx, `第 ${period} 期　${dateLabel(data?.start_time)} – ${dateLabel(data?.end_time)}`, P, 186, 18, T.muted, SMALL);
+
+  text(ctx, fmt(data?.total_score), W - P, 136, 112, T.text, NUM, "right");
+  const tRank = percentFromRawRank(getDeadlyRankFromAbstract(data?.abstract_info, "normal") ?? data?.rank_percent);
+  const hRank = percentFromRawRank(getDeadlyRankFromAbstract(data?.abstract_info, "extreme") ?? data?.hard_rank_percent);
+  // Under the score, right to left: change since last period, stars, rank.
+  let hx = W - P;
+  const hy = 190;
+  if (previous) {
+    const diff = Number(data?.total_score ?? 0) - previous.score;
+    hx -= text(ctx, `${diff >= 0 ? "+" : "−"}${fmt(Math.abs(diff))}`, hx, hy, 20, diff >= 0 ? T.up : T.down, MEDIUM, "right");
+    hx -= text(ctx, `比第 ${previous.period} 期 `, hx, hy, 18, T.muted, SMALL, "right") + 32;
+  }
+  hx -= text(ctx, `× ${Number(data?.total_star ?? 0)}`, hx, hy, 30, T.text, NUM, "right") + 8;
+  if (star) ctx.drawImage(star, hx - 32, hy - 27, 32, 32);
+  hx -= 32 + 32;
+  if (tRank !== null) {
+    hx -= text(ctx, `${tRank.toFixed(2)}%`, hx, hy, 34, T.text, NUM, "right") + 8;
+    text(ctx, "前", hx, hy - 1, 22, T.secondary, MEDIUM, "right");
+  }
+
+  const section = (y: number, label: string, rank: number | null) => {
+    text(ctx, label, P, y + 32, 22, T.text, MEDIUM);
+    if (rank === null) return;
+    const w = text(ctx, `${rank.toFixed(2)}%`, W - P, y + 34, 30, T.text, NUM, "right");
+    text(ctx, "前", W - P - w - 8, y + 33, 20, T.secondary, MEDIUM, "right");
+  };
+  let y = HEADER;
+  if (extreme) {
+    section(y, "絕境模式", hRank);
+    y += LABEL;
+    await artRow(ctx, T, extreme, y, hardStar, dimStar, true);
+    y += R2 + 16;
+  }
+  section(y, "試煉模式", null);
+  y += LABEL;
+  for (const battle of trial) {
+    await artRow(ctx, T, battle, y, star, dimStar, false);
+    y += R2 + GAP;
+  }
+  return canvas.toBuffer("image/png");
+}
+
+// ---------- Shiyu Defense on the same parts ----------
+async function drawShiyu(T: Theme, entry: any) {
+  ensureZzzCanvasFonts();
+  FONT = getZzzCanvasFont("tw");
+  NUM = getZzzOfficialNumberFont("tw");
+  for (const [w, fam] of [["400", "ZZZ Report Regular"], ["500", "ZZZ Report Medium"]])
+    GlobalFonts.registerFromPath(path.join(ASSETS, "fonts", "noto", `NotoSansTC-${w}.ttf`), fam);
+  SMALL = `"ZZZ Report Regular", ${FONT}`;
+  MEDIUM = `"ZZZ Report Medium", ${FONT}`;
+  const info = entry.data.hadal_info_v2;
+  const fifth = info.fitfh_layer_detail ?? info.fifth_layer_detail;
+  const fourth = info.fourth_layer_detail;
+  const ratingFile: Record<string, string> = { "S+": "rating-s_plus", S: "rating-s", A: "rating-a", B: "rating-b" };
+  const rating = (r: string) => loadSafe(path.join(ASSETS, "images/icons/shiyu", `${ratingFile[r] ?? "rating-b"}.png`));
+  const nodes5 = fifth?.layer_challenge_info_list ?? [];
+  const nodes4 = fourth?.layer_challenge_info_list ?? [];
+
+  const HEADER = 228;
+  const LABEL = 50;
+  const GAP = 12;
+  const height = HEADER + (nodes5.length ? LABEL + nodes5.length * (R2 + GAP) - GAP + 16 : 0) + (nodes4.length ? LABEL + R2 : 0) + P;
+  const canvas = createCanvas(W, height);
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.fillStyle = T.bg;
+  ctx.fillRect(0, 0, W, height);
+
+  text(ctx, "式輿防衛戰", P, 146, 60, T.text);
+  text(ctx, `第 ${entry.periodNumber} 期　${dateLabel(info.hadal_begin_time)} – ${dateLabel(info.hadal_end_time)}`, P, 186, 18, T.muted, SMALL);
+  text(ctx, fmt(info.brief?.score), W - P, 136, 112, T.text, NUM, "right");
+  let hx = W - P;
+  const total = await rating(String(info.brief?.rating ?? ""));
+  if (total) {
+    ctx.drawImage(total, hx - 88, 190 - 36, 88, 44);
+    hx -= 88 + 28;
+  }
+  const rank = Number(info.brief?.rank_percent);
+  if (Number.isFinite(rank) && rank > 0) {
+    hx -= text(ctx, `${(rank / 100).toFixed(2)}%`, hx, 190, 34, T.text, NUM, "right") + 8;
+    text(ctx, "前", hx, 189, 22, T.secondary, MEDIUM, "right");
+  }
+
+  const section = async (y: number, label: string, r?: string, note?: string) => {
+    const lw = text(ctx, label, P, y + 32, 22, T.text, MEDIUM);
+    let x = P + lw + 16;
+    if (r) {
+      const img = await rating(r);
+      if (img) ctx.drawImage(img, x, y + 8, 64, 32);
+      x += 64 + 16;
+    }
+    if (note) text(ctx, note, x, y + 32, 18, T.secondary, MEDIUM);
+  };
+
+  let y = HEADER;
+  if (nodes5.length) {
+    await section(y, "第五防線");
+    y += LABEL;
+    for (const [i, node] of nodes5.entries()) {
+      await artRow(
+        ctx,
+        T,
+        {
+          ...node,
+          boss: [{ name: `節點 ${i + 1}`, icon: node.monster_pic }],
+          buffer: node.buffer ? [{ name: node.buffer.title }] : [],
+          __rating: await rating(String(node.rating ?? "")),
+        },
+        y,
+        null,
+        null,
+        false,
+      );
+      y += R2 + GAP;
+    }
+    y += 16 - GAP;
+  }
+  if (nodes4.length) {
+    await section(y, "第四防線", fourth.rating, fourth.buffer?.title);
+    y += LABEL;
+    const half = (W - P * 2 - GAP) / 2;
+    ARTW = half - 84;
+    RW0 = half;
+    for (const [i, node] of nodes4.slice(0, 2).entries()) {
+      RX0 = P + i * (half + GAP);
+      await artRow(ctx, T, { ...node, __teamOnly: true }, y, null, null, false);
+    }
+    ARTW = 610;
+    RX0 = P;
+    RW0 = W - P * 2;
+  }
+  return canvas.toBuffer("image/png");
+}
+
+const out = process.env.OUT!;
+if (process.env.SHIYU) {
+  const history = JSON.parse(readFileSync(process.env.SHIYU, "utf8"));
+  writeFileSync(`${out}/shiyu-v6.png`, await drawShiyu(THEMES.dark, history.entries[0]));
+} else {
+  const data = JSON.parse(readFileSync(`${process.env.DIR}/p49.json`, "utf8"));
+  writeFileSync(`${out}/deadly-v11.png`, await drawArt(THEMES.dark, data, { period: 48, score: 124823 }));
+}
+console.log("ok");

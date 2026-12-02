@@ -46,3 +46,6 @@ data/*.sqlite-wal
 
 # Rendered gacha simulation animations (multi-GB; uploaded to R2, not source)
 /src/assets/gacha-simulation/
+
+# Agent cutouts for the record cards (runtime cache; src/scripts/prewarmAgentCutouts.ts fills it)
+data/zzz-cutouts/
