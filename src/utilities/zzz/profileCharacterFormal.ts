@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   downloadPaintingCache,
+  getNanokaMindscape,
   getWikiM6Painting,
 } from "./autoDownloadIcons.js";
 import {
@@ -466,6 +467,22 @@ async function loadFormalCharacterArt(character: any): Promise<{
         source: wikiM6,
         preferred,
         identity: identifyFormalArt(wikiM6, "wiki"),
+      };
+  }
+
+  // New agents: the Wiki gallery is often empty for days after release.
+  if (preferred) {
+    const datamined = await getNanokaMindscape(
+      String(character?.id ?? ""),
+      preferred,
+    );
+    const image = datamined ? await loadAny(datamined) : null;
+    if (datamined && image)
+      return {
+        image,
+        source: datamined,
+        preferred,
+        identity: identifyFormalArt(datamined, "local-m6"),
       };
   }
 

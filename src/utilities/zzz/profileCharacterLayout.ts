@@ -1,5 +1,6 @@
 import { createCanvas } from "@napi-rs/canvas";
 import path from "node:path";
+import { ANNOTATED_FACE_X } from "./profileCharacterFaceX.js";
 
 export const FORMAL_ART_PLACEMENT = {
   x: -80,
@@ -58,47 +59,85 @@ const REVIEWED_FACE_X: Record<string, Record<string, number>> = {
   "1481": { "images/zzz/wiki_paintings/932/2.png": 0.73 },
 };
 
+/**
+ * Guess the main face's x (0–1) on art without a reviewed coordinate.
+ * Anime skin is light, warm and low-saturation; a face is the skin next to
+ * eyes/brows (dark or strongly saturated pixels), and sits higher than hands
+ * and legs. Take the strongest column peak rather than the mean, so art with
+ * several figures lands on one face instead of between them.
+ */
 export function estimateFaceXFromImage(image: any): number {
-  const sampleWidth = 160;
-  const sampleHeight = 67;
-  const sample = createCanvas(sampleWidth, sampleHeight);
-  const sampleContext = sample.getContext("2d");
-  sampleContext.clearRect(0, 0, sampleWidth, sampleHeight);
-  sampleContext.drawImage(image, 0, 0, sampleWidth, sampleHeight);
-  const pixels = sampleContext.getImageData(
-    0,
-    0,
-    sampleWidth,
-    sampleHeight,
-  ).data;
-  let weightedX = 0;
-  let weightTotal = 0;
+  const width = 240;
+  const height = 100;
+  const sample = createCanvas(width, height);
+  const context = sample.getContext("2d");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, width, height);
+  context.drawImage(image, 0, 0, width, height);
+  const pixels = context.getImageData(0, 0, width, height).data;
+  const at = (x: number, y: number) => (y * width + x) * 4;
+  const isSkin = (index: number) => {
+    const red = pixels[index]!,
+      green = pixels[index + 1]!,
+      blue = pixels[index + 2]!;
+    const maximum = Math.max(red, green, blue),
+      minimum = Math.min(red, green, blue);
+    const saturation = maximum ? (maximum - minimum) / maximum : 0;
+    const luminance = (red + green + blue) / 3;
+    return (
+      red >= green &&
+      green >= blue - 4 &&
+      red - blue >= 12 &&
+      red - blue <= 110 &&
+      saturation > 0.06 &&
+      saturation < 0.45 &&
+      luminance > 150 &&
+      luminance < 245
+    );
+  };
+  const isEyeLike = (index: number) => {
+    const maximum = Math.max(pixels[index]!, pixels[index + 1]!, pixels[index + 2]!);
+    const minimum = Math.min(pixels[index]!, pixels[index + 1]!, pixels[index + 2]!);
+    return maximum < 90 || (maximum > 120 && (maximum - minimum) / maximum > 0.55);
+  };
 
-  for (let y = 0; y < sampleHeight; y += 1) {
-    for (let x = 0; x < sampleWidth; x += 1) {
-      const index = (y * sampleWidth + x) * 4;
-      const alpha = pixels[index + 3]! / 255;
-      if (alpha < 0.35) continue;
-      const red = pixels[index]!;
-      const green = pixels[index + 1]!;
-      const blue = pixels[index + 2]!;
-      const maximum = Math.max(red, green, blue);
-      const minimum = Math.min(red, green, blue);
-      const saturation = maximum ? (maximum - minimum) / maximum : 0;
-      const luminance = (red + green + blue) / 3;
-      const warmSkin = red > green * 1.02 && green > blue * 0.98 && red > 70;
-      const paleSkin = luminance > 178 && saturation < 0.2;
-      let weight = warmSkin ? 1.2 : paleSkin ? 0.12 : 0;
-      if (y > sampleHeight * 0.75) weight *= 0.35;
-      if (x < sampleWidth * 0.04 || x > sampleWidth * 0.96) weight *= 0.5;
-      weight *= alpha;
-      weightedX += x * weight;
-      weightTotal += weight;
+  const columns = new Float64Array(width);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (!isSkin(at(x, y))) continue;
+      let nearEye = false;
+      for (let dy = -3; dy <= 3 && !nearEye; dy += 1) {
+        for (let dx = -3; dx <= 3; dx += 1) {
+          const nx = x + dx,
+            ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+          if (isEyeLike(at(nx, ny))) {
+            nearEye = true;
+            break;
+          }
+        }
+      }
+      columns[x] += (1.5 - y / height) * (nearEye ? 3 : 0.3);
     }
   }
 
-  if (weightTotal < 4) return 0.5;
-  return Math.max(0, Math.min(1, weightedX / weightTotal / sampleWidth));
+  const radius = 12;
+  let best = 0;
+  let bestX = width / 2;
+  for (let x = 0; x < width; x += 1) {
+    let score = 0;
+    for (let k = -radius; k <= radius; k += 1) {
+      const column = x + k;
+      if (column >= 0 && column < width)
+        score += columns[column]! * (1 - Math.abs(k) / (radius + 1));
+    }
+    if (score > best) {
+      best = score;
+      bestX = x;
+    }
+  }
+  if (best < 4) return 0.5;
+  return Math.max(0, Math.min(1, bestX / width));
 }
 
 /** Resolve source-image coordinates before choosing a side on the final canvas. */
@@ -110,7 +149,8 @@ export function resolveFormalCharacterLayout(
   const reviewed =
     art.kind === "portrait"
       ? undefined
-      : REVIEWED_FACE_X[String(character.id)]?.[art.key];
+      : (REVIEWED_FACE_X[String(character.id)]?.[art.key] ??
+        ANNOTATED_FACE_X[String(character.id)]?.[art.key]);
   const faceX = reviewed ?? estimateFaceXFromImage(image);
   return {
     ...layoutForFaceX(faceX),

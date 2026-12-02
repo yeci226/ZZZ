@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import fetch from "node-fetch";
 import axios from "axios";
+import { createCanvas, loadImage as loadCanvasImage } from "@napi-rs/canvas";
 import Logger from "../core/logger.js";
 import {
   canonicalIconName,
@@ -359,6 +360,78 @@ export async function getWikiM6Painting(
       cached[2] || remote[2] ? Infinity : Date.now() + WIKI_PAINTING_RETRY_MS,
   };
   return result;
+}
+
+const nanokaMindscapeMisses = new Map<string, number>();
+
+/**
+ * Datamined 意象影畫 for agents HoYoWiki hasn't filled in yet. nanoka serves
+ * the third cinema as a transparent 2580x1080 cutout; the hand-made files in
+ * icons/mindscape are the same art trimmed to its content, fitted to
+ * 2080x870 and flattened on white, so build that and save it there.
+ */
+export async function getNanokaMindscape(
+  agentId: string,
+  destination: string,
+): Promise<string | null> {
+  if (!/^\d{4}$/.test(agentId)) return null;
+  if (fs.existsSync(destination)) return destination;
+  if ((nanokaMindscapeMisses.get(agentId) ?? 0) > Date.now()) return null;
+  try {
+    const response = await axios.get(
+      `${NANOKA_BASE_URL}/Mindscape_${agentId}_3.webp`,
+      { responseType: "arraybuffer", timeout: 20_000 },
+    );
+    const source = await loadCanvasImage(Buffer.from(response.data));
+    const scan = createCanvas(source.width, source.height);
+    const scanContext = scan.getContext("2d");
+    scanContext.drawImage(source, 0, 0);
+    const { data } = scanContext.getImageData(0, 0, source.width, source.height);
+    let left = source.width,
+      top = source.height,
+      right = -1,
+      bottom = -1;
+    for (let y = 0; y < source.height; y++)
+      for (let x = 0; x < source.width; x++)
+        if (data[(y * source.width + x) * 4 + 3] > 8) {
+          if (x < left) left = x;
+          if (x > right) right = x;
+          if (y < top) top = y;
+          if (y > bottom) bottom = y;
+        }
+    if (right < left) throw new Error("empty mindscape image");
+    // Keep the aspect ratio: cover 2080x870, trimming extra width evenly from
+    // both sides and extra height from the bottom (faces sit near the top).
+    const width = right - left + 1,
+      height = bottom - top + 1;
+    const scale = Math.max(2080 / width, 870 / height);
+    const cropWidth = 2080 / scale,
+      cropHeight = 870 / scale;
+    const output = createCanvas(2080, 870);
+    const context = output.getContext("2d");
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, 2080, 870);
+    context.drawImage(
+      source,
+      left + (width - cropWidth) / 2,
+      top,
+      cropWidth,
+      cropHeight,
+      0,
+      0,
+      2080,
+      870,
+    );
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    const temporary = `${destination}.${process.pid}.tmp`;
+    fs.writeFileSync(temporary, output.toBuffer("image/png"));
+    fs.renameSync(temporary, destination);
+    return destination;
+  } catch (error: any) {
+    console.warn(`[mindscape] nanoka ${agentId}: ${error?.message ?? error}`);
+    nanokaMindscapeMisses.set(agentId, Date.now() + WIKI_PAINTING_RETRY_MS);
+    return null;
+  }
 }
 
 const WIKI_INDEX_FILE = path.resolve(WIKI_PAINTINGS_DIR, "index.json");

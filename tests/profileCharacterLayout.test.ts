@@ -100,3 +100,13 @@ it("defaults a transparent image to center", () => {
     }),
   ).toMatchObject({ faceX: 0.5, infoSide: "right" });
 });
+it("uses the annotated front figure for multi-figure art (挽晝)", () => {
+  const source = "src/assets/images/icons/mindscape/1601.png";
+  expect(
+    resolveFormalCharacterLayout(
+      { id: 1601 },
+      createCanvas(160, 67),
+      identifyFormalArt(source, "local-m6"),
+    ),
+  ).toMatchObject({ source: "reviewed-asset", faceX: 0.3, infoSide: "right" });
+});
