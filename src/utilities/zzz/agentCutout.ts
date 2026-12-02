@@ -15,8 +15,8 @@ import { AGENT_FACES, type FaceBox } from "./agentFaces.js";
 export const CUTOUT_DIR = path.resolve("data", "zzz-cutouts");
 const NANOKA = "https://static.nanoka.cc/assets/zzz";
 const ASSETS = path.resolve("src", "assets");
-/** Agents with no mindscape art (1551 follows the protagonist and has none): the bundled full-body cutout instead. */
-const BUNDLED_ART: Record<string, string> = { "1551": "images/agents/1551.webp" };
+/** Agents nanoka has no mindscape cutout for (1551 follows the protagonist): HoYoWiki's art, as on the profile. */
+const WIKI_ART = new Set(["1551"]);
 
 type AgentNames = Record<string, Record<string, { name: string; color?: string }>>;
 let agentNames: AgentNames | undefined;
@@ -56,9 +56,10 @@ export async function loadCutoutImage(id: string): Promise<Image | null> {
   if (!/^\d{4}$/.test(id)) return null;
   const file = path.join(CUTOUT_DIR, `${id}.png`);
   if (fs.existsSync(file)) return loadImage(file);
-  const bundled = BUNDLED_ART[id];
-  const source = bundled
-    ? await loadImage(path.join(ASSETS, bundled))
+  const wiki = WIKI_ART.has(id) ? await loadAgentCardArt(id, agentInfo(id)?.name?.split("·")[0]) : null;
+  if (WIKI_ART.has(id) && !wiki) return null;
+  const source: Image = wiki
+    ? wiki.image
     : await loadImage(
         Buffer.from(
           (
