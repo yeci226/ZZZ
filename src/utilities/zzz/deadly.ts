@@ -29,6 +29,7 @@ import {
 import { join } from "path";
 import { deadlyRecordsPending } from "./deadlyCombined.js";
 import { drawDeadlyCard, type DeadlyPrevious } from "./deadlyCard.js";
+import { buildRecordControls } from "./recordControls.js";
 import {
   deadlyPeriodNumber,
   listZzzHistory,
@@ -243,10 +244,27 @@ export async function handleDeadlyDraw(
         name: `Deadly_${zzz.uid}.png`,
       });
 
+      const components =
+        modeContext?.db && modeContext.ownerId && modeContext.targetUserId
+          ? await buildRecordControls(
+              modeContext.db,
+              userLocale,
+              {
+                kind: "deadly",
+                ownerId: modeContext.ownerId,
+                targetUserId: modeContext.targetUserId,
+                accountIndex: modeContext.accountIndex ?? 0,
+                value: modeContext.scheduleValue ?? String(schedule),
+              },
+              deadlyData,
+            ).catch(() => [])
+          : [];
       interaction.editReply({
         embeds: [],
+        // A redraw from the controls replaces the old image instead of adding one.
+        attachments: [],
         files: [image],
-        components: [],
+        components,
       });
     } catch (error: any) {
       if (error?.code == "-501000") {

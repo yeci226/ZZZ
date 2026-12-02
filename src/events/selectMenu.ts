@@ -128,6 +128,11 @@ client.on(Events.InteractionCreate, async (interaction: BaseInteraction) => {
 
   await buttonInteraction.deferUpdate().catch(() => {});
 
+  if (customId.startsWith("zrec-buff:")) {
+    handleRecordBuffButton(buttonInteraction, userLocale, customId);
+    return;
+  }
+
   if (customId.startsWith("profile_MainPage-")) {
     handleProfileMainPage(buttonInteraction, tr, userLocale);
   }
@@ -221,6 +226,8 @@ client.on(Events.InteractionCreate, async (interaction: BaseInteraction) => {
     customId.startsWith("maze-difficulty:")
   )
     handleMysteryMazeInteraction(selectInteraction, customId, values[0]);
+  if (customId.startsWith("zrec-"))
+    handleRecordControlSelect(selectInteraction, tr, userLocale, customId, values[0]);
   if (customId.startsWith("deadly-mode:"))
     handleDeadlyModeSelect(
       selectInteraction,
@@ -316,6 +323,110 @@ async function handleSignalLogButton(
       }),
       flags: MessageFlags.Ephemeral,
     });
+  }
+}
+
+async function handleRecordControlSelect(
+  interaction: StringSelectMenuInteraction,
+  tr: any,
+  userLocale: string,
+  customId: string,
+  selected: string,
+) {
+  const { parseRecordControlId, recordControlText, validRecordValue } =
+    await import("../utilities/zzz/recordControls.js");
+  const parsed = parseRecordControlId(customId);
+  if (!parsed || parsed.action === "buff") return;
+  if (interaction.user.id !== parsed.ownerId) {
+    await interaction.followUp({
+      content: recordControlText(userLocale).onlyOwner,
+      flags: MessageFlags.Ephemeral,
+    });
+    return;
+  }
+  const kind =
+    parsed.action === "kind" ? (selected === "shiyu" ? "shiyu" : "deadly") : parsed.kind!;
+  const value = parsed.action === "period" && validRecordValue(kind, selected) ? selected : "1";
+  const { targetUserId, accountIndex } = parsed;
+  const db = client.db;
+  try {
+    const { getZzzHistoryEntry, parseHistorySchedule } = await import("../utilities/zzz/recordCache.js");
+    let zzz: any;
+    let schedule = value === "2" ? 2 : 1;
+    let dataOverride: any;
+    if (parseHistorySchedule(value)) {
+      const cached = await getZzzHistoryEntry(db as any, kind, targetUserId, accountIndex, value);
+      if (!cached) {
+        await interaction.followUp({ content: tr("NonData"), flags: MessageFlags.Ephemeral });
+        return;
+      }
+      zzz = { uid: `cached-${targetUserId}`, lang: userLocale };
+      schedule = cached.schedule;
+      dataOverride = cached.data;
+    } else {
+      zzz = await getUserZZZData(interaction as any, tr, targetUserId, userLocale, accountIndex);
+      if (!zzz) return;
+    }
+    if (kind === "deadly") {
+      await handleDeadlyDraw(
+        interaction,
+        tr,
+        zzz,
+        schedule,
+        {
+          ownerId: parsed.ownerId!,
+          targetUserId,
+          accountIndex,
+          schedule,
+          scheduleValue: value,
+          dataOverride,
+          db,
+          locale: userLocale,
+        },
+        "normal",
+      );
+    } else {
+      const { handleShiyuDraw } = await import("../utilities/zzz/shiyu/index.js");
+      await handleShiyuDraw(interaction, tr, interaction.user, zzz, schedule, {
+        db,
+        dataOverride,
+        accountIndex,
+        targetUserId,
+        locale: userLocale,
+        ownerId: parsed.ownerId,
+        scheduleValue: value,
+      });
+    }
+  } catch (error) {
+    console.warn("[record-controls] redraw failed", error);
+  }
+}
+
+async function handleRecordBuffButton(
+  interaction: ButtonInteraction,
+  userLocale: string,
+  customId: string,
+) {
+  try {
+    const { buildRecordBuffEmbed, parseRecordControlId, recordControlText } =
+      await import("../utilities/zzz/recordControls.js");
+    const parsed = parseRecordControlId(customId);
+    if (!parsed || parsed.action !== "buff") return;
+    const embed = await buildRecordBuffEmbed(
+      client.db as any,
+      userLocale,
+      parsed.kind!,
+      parsed.targetUserId,
+      parsed.accountIndex,
+      parsed.periodId!,
+    );
+    await interaction.followUp(
+      embed
+        ? { embeds: [embed], flags: MessageFlags.Ephemeral }
+        : { content: recordControlText(userLocale).noBuffs, flags: MessageFlags.Ephemeral },
+    );
+  } catch (error) {
+    console.warn("[record-controls] buffs failed", error);
   }
 }
 

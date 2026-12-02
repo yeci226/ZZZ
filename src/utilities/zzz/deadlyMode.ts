@@ -9,6 +9,8 @@ export interface DeadlyModeContext {
   dataOverride?: any;
   db?: any;
   locale?: string;
+  /** The schedule option as chosen ("1", "2" or "history:..."), for the controls under the card. */
+  scheduleValue?: string;
 }
 
 export interface DeadlyModePayload {

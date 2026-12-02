@@ -16,9 +16,10 @@ import {
 import { toI18nLang } from "../../core/i18n.js";
 import { drawShiyuCard } from "./card.js";
 import { saveShiyuHistory } from "../recordCache.js";
+import { buildRecordControls } from "../recordControls.js";
 
 export async function handleShiyuDraw(
-  interaction: ChatInputCommandInteraction,
+  interaction: any,
   tr: (key: string, args?: any) => string,
   user: User,
   zzz: ZenlessZoneZero,
@@ -29,6 +30,8 @@ export async function handleShiyuDraw(
     accountIndex?: number;
     targetUserId?: string;
     locale?: string;
+    ownerId?: string;
+    scheduleValue?: string;
   } = {},
 ) {
   const drawTask = async () => {
@@ -77,9 +80,27 @@ export async function handleShiyuDraw(
         name: `Shiyu_${zzz.uid}.png`,
       });
 
+      const components =
+        options.db && options.ownerId && options.targetUserId
+          ? await buildRecordControls(
+              options.db,
+              userLocale,
+              {
+                kind: "shiyu",
+                ownerId: options.ownerId,
+                targetUserId: options.targetUserId,
+                accountIndex: options.accountIndex ?? 0,
+                value: options.scheduleValue ?? String(schedule),
+              },
+              hadalData,
+            ).catch(() => [])
+          : [];
       interaction.editReply({
         embeds: [],
+        // A redraw from the controls replaces the old image instead of adding one.
+        attachments: [],
         files: [image],
+        components,
       });
     } catch (error: any) {
       if (error?.code == "-501000") {

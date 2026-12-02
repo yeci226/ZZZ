@@ -113,6 +113,8 @@ export default {
         {
           db,
           dataOverride: cached.data,
+          ownerId: interaction.user.id,
+          scheduleValue,
           accountIndex,
           targetUserId: targetUser.id,
           locale: userLocale,
@@ -137,6 +139,8 @@ export default {
       accountIndex,
       targetUserId: targetUser.id,
       locale: userLocale,
+      ownerId: interaction.user.id,
+      scheduleValue: String(schedule),
     });
   },
 };

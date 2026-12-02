@@ -268,7 +268,7 @@ function kindPeriodNumber(kind: ZzzHistoryKind, value: unknown): number | null {
   return kind === "deadly" ? deadlyPeriodNumber(value) : periodNumber(value);
 }
 
-function periodId(kind: ZzzHistoryKind, data: any, schedule: number): string {
+export function zzzPeriodId(kind: ZzzHistoryKind, data: any, schedule: number): string {
   const source = kind === "shiyu" ? data?.hadal_info_v2 : data;
   const id = source?.zone_id ?? source?.period_id ?? source?.schedule_id;
   return id !== undefined && id !== null ? String(id) : `schedule-${schedule}`;
@@ -353,7 +353,7 @@ export async function saveDeadlyHistory(
 ): Promise<void> {
   const entry: ZzzHistoryEntry = {
     kind: "deadly",
-    periodId: periodId("deadly", data, schedule),
+    periodId: zzzPeriodId("deadly", data, schedule),
     periodNumber: deadlyPeriodNumber(data?.zone_id ?? data?.schedule_id),
     schedule: schedule === 2 ? 2 : 1,
     startTime: compactTime(data?.start_time ?? data?.begin_time),
@@ -381,7 +381,7 @@ export async function saveShiyuHistory(
   const info = data?.hadal_info_v2;
   const entry: ZzzHistoryEntry = {
     kind: "shiyu",
-    periodId: periodId("shiyu", data, schedule),
+    periodId: zzzPeriodId("shiyu", data, schedule),
     periodNumber: periodNumber(info?.zone_id),
     schedule: schedule === 2 ? 2 : 1,
     startTime: compactTime(info?.hadal_begin_time),
