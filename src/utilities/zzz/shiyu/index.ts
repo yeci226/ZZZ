@@ -14,41 +14,8 @@ import {
   failedReply,
 } from "../../utilities.js";
 import { toI18nLang } from "../../core/i18n.js";
-import { processShiyuData } from "./data.js";
-
-import { loadShiyuAssets, loadDynamicImages } from "./assets.js";
-import { drawShiyuCanvas } from "./drawer.js";
-import { ShiyuContext } from "./types.js";
+import { drawShiyuCard } from "./card.js";
 import { saveShiyuHistory } from "../recordCache.js";
-import { getZzzCanvasFont } from "../canvasFonts.js";
-
-function buildShiyuCanvasTranslator(
-  tr: (key: string, args?: any) => string,
-  locale: string,
-): (key: string, args?: any) => string {
-  const normalized = locale.toLowerCase();
-  if (normalized === "tw" || normalized === "zh-tw" || normalized === "cn" || normalized === "zh-cn") {
-    return tr;
-  }
-  const english: Record<string, string | ((args?: any) => string)> = {
-    ShiyuDefense_Period: (args) => `Shiyu Defense · Period ${args?.period ?? "?"}`,
-    ShiyuDefense: "Shiyu Defense",
-    FirstFrontier: "First Frontier",
-    SecondFrontier: "Second Frontier",
-    ThirdFrontier: "Third Frontier",
-    FourthFrontier: "Fourth Frontier",
-    FifthFrontier: "Fifth Frontier",
-    TotalTime: "Total Time",
-    SpentTime: "Time",
-    levelFormat: (args) => `Lv.${args?.level ?? "?"}`,
-  };
-  return (key, args) => {
-    const value = english[key];
-    if (typeof value === "function") return value(args);
-    if (typeof value === "string") return value;
-    return tr(key, args);
-  };
-}
 
 export async function handleShiyuDraw(
   interaction: ChatInputCommandInteraction,
@@ -102,25 +69,7 @@ export async function handleShiyuDraw(
       }
 
       // Generate
-      const context: ShiyuContext = {
-        tr: buildShiyuCanvasTranslator(tr, userLocale),
-        userLocale,
-        selectedFont: getZzzCanvasFont(userLocale),
-      };
-
-      const floors = processShiyuData(hadalData, context);
-      const staticAssets = await loadShiyuAssets();
-      const dynamicImages = await loadDynamicImages(floors);
-
-      console.log(floors);
-
-      const imageBuffer = await drawShiyuCanvas(
-        floors,
-        hadalData,
-        context,
-        staticAssets,
-        dynamicImages,
-      );
+      const imageBuffer = await drawShiyuCard(userLocale, hadalData);
 
       if (!imageBuffer) throw new Error(tr("profile_NoImageData"));
 

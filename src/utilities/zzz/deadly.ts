@@ -27,11 +27,13 @@ import {
   Image,
 } from "@napi-rs/canvas";
 import { join } from "path";
+import { deadlyRecordsPending } from "./deadlyCombined.js";
+import { drawDeadlyCard, type DeadlyPrevious } from "./deadlyCard.js";
 import {
-  deadlyRecordsPending,
-  drawDeadlyCombinedImage,
-} from "./deadlyCombined.js";
-import { deadlyPeriodNumber, saveDeadlyHistory } from "./recordCache.js";
+  deadlyPeriodNumber,
+  listZzzHistory,
+  saveDeadlyHistory,
+} from "./recordCache.js";
 const DEADLY_DETAIL_V2_API =
   "https://sg-public-api.hoyolab.com/event/game_record_zzz/api/zzz/hadal_mem_detail_v2";
 const DEADLY_ABSTRACT_INFO_API =
@@ -199,11 +201,40 @@ export async function handleDeadlyDraw(
 
       // Generate
       const drawStartTime = Date.now();
-      const imageBuffer = await drawDeadlyCombinedImage(
-        tr,
-        userLocale,
-        deadlyData,
-      );
+      let previous: DeadlyPrevious | null = null;
+      if (modeContext?.db && modeContext.targetUserId) {
+        try {
+          const current = deadlyPeriodNumber(
+            deadlyData?.zone_id ?? deadlyData?.schedule_id,
+          );
+          const earlier = (
+            await listZzzHistory(
+              modeContext.db,
+              "deadly",
+              modeContext.targetUserId,
+              modeContext.accountIndex,
+            )
+          )
+            .filter(
+              (entry) =>
+                current !== null &&
+                entry.periodNumber !== null &&
+                entry.periodNumber < current &&
+                Number(entry.data?.total_score) > 0,
+            )
+            .sort((a, b) => b.periodNumber! - a.periodNumber!)[0];
+          if (earlier)
+            previous = {
+              period: earlier.periodNumber!,
+              score: Number(earlier.data.total_score),
+            };
+        } catch (historyError) {
+          console.warn("[deadly] failed to read history", historyError);
+        }
+      }
+      const imageBuffer = await drawDeadlyCard(userLocale, deadlyData, {
+        previous,
+      });
       if (!imageBuffer) throw new Error(tr("profile_NoImageData"));
       const drawEndTime = Date.now();
 
@@ -288,7 +319,7 @@ export async function drawDeadlyImage(
   deadlyData: any,
   _requestedMode: DeadlyAssaultViewMode = "normal",
 ) {
-  return drawDeadlyCombinedImage(tr, userLocale, deadlyData);
+  return drawDeadlyCard(userLocale, deadlyData);
 }
 
 // Kept temporarily for safe rollback while the combined layout is being reviewed.
