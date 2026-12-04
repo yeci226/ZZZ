@@ -110,6 +110,7 @@ export class MimoEngine {
       else if ((e as Error).message === "mimo_uncertain") reason = "uncertain";
       else if (e instanceof MimoApiError && e.kind === "auth") { reason = "auth"; this.store.state(config.ltuid, { enabled: false }); }
       else reason = "redeemFailed";
+      if (reason === "redeemFailed") console.warn(`[mimo] run failed for ${config.ltuid}: ${(e as Error)?.message || e}`);
       if (e instanceof MimoApiError && e.retryAfter) this.store.state(config.ltuid, { nextAt: this.now() + Math.max(3600000, e.retryAfter) });
     } finally {
       const previousReason = this.store.get(config.ltuid)?.reason;
