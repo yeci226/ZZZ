@@ -1,0 +1,2543 @@
+{
+  "label": "after2",
+  "summary": {
+    "warm-median": {
+      "runs": 5,
+      "totalMs": {
+        "median": 1627,
+        "min": 1594,
+        "max": 4874,
+        "first": 4874
+      },
+      "createMs": 1240,
+      "buildMs": 393,
+      "phasesMedianMs": {
+        "cacheSimulationCalendar": 30,
+        "db.upsertUpPeriod": 2,
+        "db.upsertBanner": 6,
+        "db.classifyUnresolvedBannerRecords": 15,
+        "db.mergeRecords": 15,
+        "statsInner": 805,
+        "stats": 805,
+        "db.classifyUnresolvedUpRecords": 4,
+        "sync": 1233,
+        "archiveCalendarMetadata": 13,
+        "model": 2,
+        "pngEncode": 311,
+        "render": 379
+      },
+      "phaseWindows": {
+        "cacheSimulationCalendar": {
+          "ms": 24,
+          "n": 1,
+          "first": 162,
+          "last": 186
+        },
+        "db.upsertUpPeriod": {
+          "ms": 3,
+          "n": 12,
+          "first": 187,
+          "last": 1227
+        },
+        "db.upsertBanner": {
+          "ms": 6,
+          "n": 12,
+          "first": 188,
+          "last": 1230
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 15,
+          "n": 4,
+          "first": 189,
+          "last": 1234
+        },
+        "db.mergeRecords": {
+          "ms": 15,
+          "n": 7,
+          "first": 286,
+          "last": 1211
+        },
+        "statsInner": {
+          "ms": 803,
+          "n": 1,
+          "first": 1,
+          "last": 804
+        },
+        "stats": {
+          "ms": 803,
+          "n": 1,
+          "first": 1,
+          "last": 804
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 5,
+          "n": 2,
+          "first": 1215,
+          "last": 1236
+        },
+        "sync": {
+          "ms": 1217,
+          "n": 1,
+          "first": 1,
+          "last": 1218
+        },
+        "archiveCalendarMetadata": {
+          "ms": 14,
+          "n": 2,
+          "first": 1218,
+          "last": 1234
+        },
+        "model": {
+          "ms": 2,
+          "n": 1,
+          "first": 1236,
+          "last": 1238
+        },
+        "pngEncode": {
+          "ms": 312,
+          "n": 1,
+          "first": 1306,
+          "last": 1618
+        },
+        "render": {
+          "ms": 379,
+          "n": 1,
+          "first": 1238,
+          "last": 1618
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 1,
+        "stats:hist_pool_stat": 1,
+        "cdn:role_square_avatar_1641.png": 1,
+        "cdn:role_square_avatar_1211.png": 1,
+        "cdn:role_square_avatar_1601.png": 1,
+        "cdn:role_square_avatar_1561.png": 1,
+        "cdn:role_square_avatar_1181.png": 1,
+        "cdn:bangboo_square_avatar_54024.png": 1
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1409636,
+      "views": {
+        "wall": {
+          "first": 584,
+          "medianWarm": 384
+        },
+        "versions": {
+          "first": 467,
+          "medianWarm": 452
+        },
+        "cycles": {
+          "first": 483,
+          "medianWarm": 463
+        },
+        "wall-next": {
+          "first": 325,
+          "medianWarm": 331
+        },
+        "home": {
+          "first": 404,
+          "medianWarm": 406
+        }
+      }
+    },
+    "warm-max": {
+      "runs": 5,
+      "totalMs": {
+        "median": 1710,
+        "min": 1673,
+        "max": 1862,
+        "first": 1862
+      },
+      "createMs": 1262,
+      "buildMs": 450,
+      "phasesMedianMs": {
+        "cacheSimulationCalendar": 27,
+        "db.upsertUpPeriod": 3,
+        "db.upsertBanner": 7,
+        "db.classifyUnresolvedBannerRecords": 54,
+        "db.mergeRecords": 16,
+        "statsInner": 810,
+        "stats": 810,
+        "db.classifyUnresolvedUpRecords": 15,
+        "sync": 1240,
+        "archiveCalendarMetadata": 32,
+        "model": 3,
+        "pngEncode": 322,
+        "render": 424
+      },
+      "phaseWindows": {
+        "cacheSimulationCalendar": {
+          "ms": 23,
+          "n": 1,
+          "first": 160,
+          "last": 182
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 182,
+          "last": 1247
+        },
+        "db.upsertBanner": {
+          "ms": 5,
+          "n": 12,
+          "first": 183,
+          "last": 1248
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 50,
+          "n": 4,
+          "first": 185,
+          "last": 1261
+        },
+        "db.mergeRecords": {
+          "ms": 16,
+          "n": 7,
+          "first": 286,
+          "last": 1209
+        },
+        "statsInner": {
+          "ms": 816,
+          "n": 1,
+          "first": 2,
+          "last": 818
+        },
+        "stats": {
+          "ms": 817,
+          "n": 1,
+          "first": 1,
+          "last": 818
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 15,
+          "n": 2,
+          "first": 1222,
+          "last": 1269
+        },
+        "sync": {
+          "ms": 1228,
+          "n": 1,
+          "first": 2,
+          "last": 1230
+        },
+        "archiveCalendarMetadata": {
+          "ms": 30,
+          "n": 2,
+          "first": 1230,
+          "last": 1261
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 1269,
+          "last": 1272
+        },
+        "pngEncode": {
+          "ms": 335,
+          "n": 1,
+          "first": 1373,
+          "last": 1708
+        },
+        "render": {
+          "ms": 436,
+          "n": 1,
+          "first": 1272,
+          "last": 1708
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 1,
+        "stats:hist_pool_stat": 1,
+        "cdn:role_square_avatar_1531.png": 1,
+        "cdn:role_square_avatar_1041.png": 1,
+        "cdn:role_square_avatar_1661.png": 1
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1265220,
+      "views": {
+        "wall": {
+          "first": 986,
+          "medianWarm": 656
+        },
+        "versions": {
+          "first": 358,
+          "medianWarm": 403
+        },
+        "cycles": {
+          "first": 495,
+          "medianWarm": 557
+        },
+        "wall-next": {
+          "first": 492,
+          "medianWarm": 514
+        },
+        "home": {
+          "first": 392,
+          "medianWarm": 431
+        }
+      }
+    },
+    "stale-median": {
+      "runs": 5,
+      "totalMs": {
+        "median": 4706,
+        "min": 4664,
+        "max": 4746,
+        "first": 4746
+      },
+      "createMs": 4331,
+      "buildMs": 376,
+      "phasesMedianMs": {
+        "cacheSimulationCalendar": 26,
+        "db.upsertUpPeriod": 2,
+        "db.upsertBanner": 5,
+        "db.classifyUnresolvedBannerRecords": 19,
+        "db.mergeRecords": 16,
+        "db.classifyUnresolvedUpRecords": 4,
+        "sync": 1221,
+        "statsInner": 4323,
+        "stats": 4324,
+        "archiveCalendarMetadata": 12,
+        "model": 3,
+        "pngEncode": 296,
+        "render": 364
+      },
+      "phaseWindows": {
+        "cacheSimulationCalendar": {
+          "ms": 27,
+          "n": 1,
+          "first": 147,
+          "last": 174
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 174,
+          "last": 4327
+        },
+        "db.upsertBanner": {
+          "ms": 5,
+          "n": 12,
+          "first": 175,
+          "last": 4329
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 22,
+          "n": 4,
+          "first": 176,
+          "last": 4333
+        },
+        "db.mergeRecords": {
+          "ms": 16,
+          "n": 7,
+          "first": 273,
+          "last": 1202
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 4,
+          "n": 2,
+          "first": 1207,
+          "last": 4335
+        },
+        "sync": {
+          "ms": 1208,
+          "n": 1,
+          "first": 1,
+          "last": 1209
+        },
+        "statsInner": {
+          "ms": 4320,
+          "n": 1,
+          "first": 1,
+          "last": 4321
+        },
+        "stats": {
+          "ms": 4320,
+          "n": 1,
+          "first": 1,
+          "last": 4321
+        },
+        "archiveCalendarMetadata": {
+          "ms": 11,
+          "n": 2,
+          "first": 4321,
+          "last": 4333
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 4335,
+          "last": 4338
+        },
+        "pngEncode": {
+          "ms": 263,
+          "n": 1,
+          "first": 4400,
+          "last": 4663
+        },
+        "render": {
+          "ms": 325,
+          "n": 1,
+          "first": 4338,
+          "last": 4663
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 6,
+        "stats:hist_pool_stat": 6
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1409636
+    },
+    "stale-max": {
+      "runs": 5,
+      "totalMs": {
+        "median": 4759,
+        "min": 4743,
+        "max": 4877,
+        "first": 4759
+      },
+      "createMs": 4360,
+      "buildMs": 398,
+      "phasesMedianMs": {
+        "cacheSimulationCalendar": 27,
+        "db.upsertUpPeriod": 2,
+        "db.upsertBanner": 6,
+        "db.classifyUnresolvedBannerRecords": 58,
+        "db.mergeRecords": 21,
+        "db.classifyUnresolvedUpRecords": 14,
+        "sync": 1262,
+        "statsInner": 4341,
+        "stats": 4341,
+        "archiveCalendarMetadata": 30,
+        "model": 3,
+        "pngEncode": 300,
+        "render": 369
+      },
+      "phaseWindows": {
+        "cacheSimulationCalendar": {
+          "ms": 31,
+          "n": 1,
+          "first": 170,
+          "last": 201
+        },
+        "db.upsertUpPeriod": {
+          "ms": 3,
+          "n": 12,
+          "first": 201,
+          "last": 4406
+        },
+        "db.upsertBanner": {
+          "ms": 9,
+          "n": 12,
+          "first": 202,
+          "last": 4411
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 68,
+          "n": 4,
+          "first": 205,
+          "last": 4427
+        },
+        "db.mergeRecords": {
+          "ms": 24,
+          "n": 7,
+          "first": 309,
+          "last": 1235
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 15,
+          "n": 2,
+          "first": 1247,
+          "last": 4435
+        },
+        "sync": {
+          "ms": 1237,
+          "n": 1,
+          "first": 18,
+          "last": 1255
+        },
+        "statsInner": {
+          "ms": 4361,
+          "n": 1,
+          "first": 18,
+          "last": 4379
+        },
+        "stats": {
+          "ms": 4361,
+          "n": 1,
+          "first": 18,
+          "last": 4379
+        },
+        "archiveCalendarMetadata": {
+          "ms": 43,
+          "n": 2,
+          "first": 4379,
+          "last": 4427
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 4435,
+          "last": 4438
+        },
+        "pngEncode": {
+          "ms": 321,
+          "n": 1,
+          "first": 4547,
+          "last": 4868
+        },
+        "render": {
+          "ms": 430,
+          "n": 1,
+          "first": 4438,
+          "last": 4868
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 6,
+        "stats:hist_pool_stat": 6
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1265220
+    }
+  },
+  "results": [
+    {
+      "scenario": "warm-median",
+      "run": 0,
+      "totalMs": 4874,
+      "createMs": 1273,
+      "buildMs": 3601,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 57,
+          "n": 1,
+          "first": 164,
+          "last": 221
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 221,
+          "last": 1275
+        },
+        "db.upsertBanner": {
+          "ms": 6,
+          "n": 12,
+          "first": 238,
+          "last": 1277
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 15,
+          "n": 4,
+          "first": 241,
+          "last": 1280
+        },
+        "db.mergeRecords": {
+          "ms": 16,
+          "n": 7,
+          "first": 335,
+          "last": 1259
+        },
+        "statsInner": {
+          "ms": 820,
+          "n": 1,
+          "first": 2,
+          "last": 822
+        },
+        "stats": {
+          "ms": 820,
+          "n": 1,
+          "first": 2,
+          "last": 822
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 4,
+          "n": 2,
+          "first": 1264,
+          "last": 1282
+        },
+        "sync": {
+          "ms": 1264,
+          "n": 1,
+          "first": 3,
+          "last": 1267
+        },
+        "archiveCalendarMetadata": {
+          "ms": 11,
+          "n": 2,
+          "first": 1267,
+          "last": 1280
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 1282,
+          "last": 1285
+        },
+        "pngEncode": {
+          "ms": 327,
+          "n": 1,
+          "first": 4544,
+          "last": 4871
+        },
+        "render": {
+          "ms": 3586,
+          "n": 1,
+          "first": 1285,
+          "last": 4871
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 1,
+        "stats:hist_pool_stat": 1,
+        "cdn:role_square_avatar_1641.png": 1,
+        "cdn:role_square_avatar_1211.png": 1,
+        "cdn:role_square_avatar_1601.png": 1,
+        "cdn:role_square_avatar_1561.png": 1,
+        "cdn:role_square_avatar_1181.png": 1,
+        "cdn:bangboo_square_avatar_54024.png": 1
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1409636,
+      "views": {
+        "wall": 584,
+        "versions": 467,
+        "cycles": 483,
+        "wall-next": 325,
+        "home": 404
+      }
+    },
+    {
+      "scenario": "warm-median",
+      "run": 1,
+      "totalMs": 1628,
+      "createMs": 1243,
+      "buildMs": 385,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 25,
+          "n": 1,
+          "first": 161,
+          "last": 186
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 187,
+          "last": 1244
+        },
+        "db.upsertBanner": {
+          "ms": 5,
+          "n": 12,
+          "first": 187,
+          "last": 1246
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 16,
+          "n": 4,
+          "first": 189,
+          "last": 1249
+        },
+        "db.mergeRecords": {
+          "ms": 16,
+          "n": 7,
+          "first": 289,
+          "last": 1228
+        },
+        "statsInner": {
+          "ms": 806,
+          "n": 1,
+          "first": 1,
+          "last": 807
+        },
+        "stats": {
+          "ms": 807,
+          "n": 1,
+          "first": 1,
+          "last": 807
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 5,
+          "n": 2,
+          "first": 1232,
+          "last": 1251
+        },
+        "sync": {
+          "ms": 1234,
+          "n": 1,
+          "first": 1,
+          "last": 1235
+        },
+        "archiveCalendarMetadata": {
+          "ms": 13,
+          "n": 2,
+          "first": 1235,
+          "last": 1249
+        },
+        "model": {
+          "ms": 2,
+          "n": 1,
+          "first": 1252,
+          "last": 1253
+        },
+        "pngEncode": {
+          "ms": 293,
+          "n": 1,
+          "first": 1334,
+          "last": 1627
+        },
+        "render": {
+          "ms": 374,
+          "n": 1,
+          "first": 1253,
+          "last": 1627
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 1,
+        "stats:hist_pool_stat": 1
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1409636,
+      "views": {
+        "wall": 384,
+        "versions": 419,
+        "cycles": 432,
+        "wall-next": 313,
+        "home": 406
+      }
+    },
+    {
+      "scenario": "warm-median",
+      "run": 2,
+      "totalMs": 1627,
+      "createMs": 1218,
+      "buildMs": 409,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 30,
+          "n": 1,
+          "first": 153,
+          "last": 183
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 183,
+          "last": 1219
+        },
+        "db.upsertBanner": {
+          "ms": 6,
+          "n": 12,
+          "first": 185,
+          "last": 1221
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 15,
+          "n": 4,
+          "first": 187,
+          "last": 1226
+        },
+        "db.mergeRecords": {
+          "ms": 15,
+          "n": 7,
+          "first": 278,
+          "last": 1206
+        },
+        "statsInner": {
+          "ms": 795,
+          "n": 1,
+          "first": 1,
+          "last": 796
+        },
+        "stats": {
+          "ms": 795,
+          "n": 1,
+          "first": 1,
+          "last": 796
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 4,
+          "n": 2,
+          "first": 1210,
+          "last": 1228
+        },
+        "sync": {
+          "ms": 1211,
+          "n": 1,
+          "first": 1,
+          "last": 1212
+        },
+        "archiveCalendarMetadata": {
+          "ms": 13,
+          "n": 2,
+          "first": 1212,
+          "last": 1226
+        },
+        "model": {
+          "ms": 2,
+          "n": 1,
+          "first": 1228,
+          "last": 1230
+        },
+        "pngEncode": {
+          "ms": 311,
+          "n": 1,
+          "first": 1306,
+          "last": 1617
+        },
+        "render": {
+          "ms": 387,
+          "n": 1,
+          "first": 1230,
+          "last": 1617
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 1,
+        "stats:hist_pool_stat": 1
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1409636,
+      "views": {
+        "wall": 379,
+        "versions": 410,
+        "cycles": 463,
+        "wall-next": 282,
+        "home": 371
+      }
+    },
+    {
+      "scenario": "warm-median",
+      "run": 3,
+      "totalMs": 1594,
+      "createMs": 1240,
+      "buildMs": 355,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 52,
+          "n": 1,
+          "first": 161,
+          "last": 213
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 214,
+          "last": 1241
+        },
+        "db.upsertBanner": {
+          "ms": 7,
+          "n": 12,
+          "first": 215,
+          "last": 1243
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 15,
+          "n": 4,
+          "first": 218,
+          "last": 1246
+        },
+        "db.mergeRecords": {
+          "ms": 15,
+          "n": 7,
+          "first": 306,
+          "last": 1228
+        },
+        "statsInner": {
+          "ms": 805,
+          "n": 1,
+          "first": 1,
+          "last": 806
+        },
+        "stats": {
+          "ms": 805,
+          "n": 1,
+          "first": 1,
+          "last": 806
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 4,
+          "n": 2,
+          "first": 1232,
+          "last": 1248
+        },
+        "sync": {
+          "ms": 1233,
+          "n": 1,
+          "first": 1,
+          "last": 1234
+        },
+        "archiveCalendarMetadata": {
+          "ms": 12,
+          "n": 2,
+          "first": 1234,
+          "last": 1246
+        },
+        "model": {
+          "ms": 2,
+          "n": 1,
+          "first": 1248,
+          "last": 1250
+        },
+        "pngEncode": {
+          "ms": 279,
+          "n": 1,
+          "first": 1314,
+          "last": 1594
+        },
+        "render": {
+          "ms": 344,
+          "n": 1,
+          "first": 1250,
+          "last": 1594
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 1,
+        "stats:hist_pool_stat": 1
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1409636,
+      "views": {
+        "wall": 374,
+        "versions": 462,
+        "cycles": 457,
+        "wall-next": 433,
+        "home": 404
+      }
+    },
+    {
+      "scenario": "warm-median",
+      "run": 4,
+      "totalMs": 1619,
+      "createMs": 1226,
+      "buildMs": 393,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 24,
+          "n": 1,
+          "first": 162,
+          "last": 186
+        },
+        "db.upsertUpPeriod": {
+          "ms": 3,
+          "n": 12,
+          "first": 187,
+          "last": 1227
+        },
+        "db.upsertBanner": {
+          "ms": 6,
+          "n": 12,
+          "first": 188,
+          "last": 1230
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 15,
+          "n": 4,
+          "first": 189,
+          "last": 1234
+        },
+        "db.mergeRecords": {
+          "ms": 15,
+          "n": 7,
+          "first": 286,
+          "last": 1211
+        },
+        "statsInner": {
+          "ms": 803,
+          "n": 1,
+          "first": 1,
+          "last": 804
+        },
+        "stats": {
+          "ms": 803,
+          "n": 1,
+          "first": 1,
+          "last": 804
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 5,
+          "n": 2,
+          "first": 1215,
+          "last": 1236
+        },
+        "sync": {
+          "ms": 1217,
+          "n": 1,
+          "first": 1,
+          "last": 1218
+        },
+        "archiveCalendarMetadata": {
+          "ms": 14,
+          "n": 2,
+          "first": 1218,
+          "last": 1234
+        },
+        "model": {
+          "ms": 2,
+          "n": 1,
+          "first": 1236,
+          "last": 1238
+        },
+        "pngEncode": {
+          "ms": 312,
+          "n": 1,
+          "first": 1306,
+          "last": 1618
+        },
+        "render": {
+          "ms": 379,
+          "n": 1,
+          "first": 1238,
+          "last": 1618
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 1,
+        "stats:hist_pool_stat": 1
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1409636,
+      "views": {
+        "wall": 419,
+        "versions": 452,
+        "cycles": 502,
+        "wall-next": 331,
+        "home": 422
+      }
+    },
+    {
+      "scenario": "warm-max",
+      "run": 0,
+      "totalMs": 1862,
+      "createMs": 1262,
+      "buildMs": 600,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 27,
+          "n": 1,
+          "first": 150,
+          "last": 177
+        },
+        "db.upsertUpPeriod": {
+          "ms": 3,
+          "n": 12,
+          "first": 177,
+          "last": 1263
+        },
+        "db.upsertBanner": {
+          "ms": 8,
+          "n": 12,
+          "first": 178,
+          "last": 1266
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 66,
+          "n": 4,
+          "first": 180,
+          "last": 1281
+        },
+        "db.mergeRecords": {
+          "ms": 20,
+          "n": 7,
+          "first": 281,
+          "last": 1206
+        },
+        "statsInner": {
+          "ms": 809,
+          "n": 1,
+          "first": 2,
+          "last": 810
+        },
+        "stats": {
+          "ms": 809,
+          "n": 1,
+          "first": 2,
+          "last": 810
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 23,
+          "n": 2,
+          "first": 1227,
+          "last": 1290
+        },
+        "sync": {
+          "ms": 1240,
+          "n": 1,
+          "first": 2,
+          "last": 1242
+        },
+        "archiveCalendarMetadata": {
+          "ms": 37,
+          "n": 2,
+          "first": 1242,
+          "last": 1281
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 1290,
+          "last": 1293
+        },
+        "pngEncode": {
+          "ms": 320,
+          "n": 1,
+          "first": 1541,
+          "last": 1861
+        },
+        "render": {
+          "ms": 568,
+          "n": 1,
+          "first": 1293,
+          "last": 1861
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 1,
+        "stats:hist_pool_stat": 1,
+        "cdn:role_square_avatar_1531.png": 1,
+        "cdn:role_square_avatar_1041.png": 1,
+        "cdn:role_square_avatar_1661.png": 1
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1265220,
+      "views": {
+        "wall": 986,
+        "versions": 358,
+        "cycles": 495,
+        "wall-next": 492,
+        "home": 392
+      }
+    },
+    {
+      "scenario": "warm-max",
+      "run": 1,
+      "totalMs": 1673,
+      "createMs": 1257,
+      "buildMs": 416,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 27,
+          "n": 1,
+          "first": 153,
+          "last": 180
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 181,
+          "last": 1258
+        },
+        "db.upsertBanner": {
+          "ms": 10,
+          "n": 12,
+          "first": 182,
+          "last": 1260
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 52,
+          "n": 4,
+          "first": 184,
+          "last": 1273
+        },
+        "db.mergeRecords": {
+          "ms": 15,
+          "n": 7,
+          "first": 293,
+          "last": 1216
+        },
+        "statsInner": {
+          "ms": 810,
+          "n": 1,
+          "first": 2,
+          "last": 812
+        },
+        "stats": {
+          "ms": 810,
+          "n": 1,
+          "first": 2,
+          "last": 812
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 14,
+          "n": 2,
+          "first": 1228,
+          "last": 1280
+        },
+        "sync": {
+          "ms": 1233,
+          "n": 1,
+          "first": 2,
+          "last": 1234
+        },
+        "archiveCalendarMetadata": {
+          "ms": 37,
+          "n": 2,
+          "first": 1235,
+          "last": 1273
+        },
+        "model": {
+          "ms": 4,
+          "n": 1,
+          "first": 1280,
+          "last": 1284
+        },
+        "pngEncode": {
+          "ms": 314,
+          "n": 1,
+          "first": 1358,
+          "last": 1672
+        },
+        "render": {
+          "ms": 387,
+          "n": 1,
+          "first": 1284,
+          "last": 1672
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 1,
+        "stats:hist_pool_stat": 1
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1265220,
+      "views": {
+        "wall": 696,
+        "versions": 458,
+        "cycles": 491,
+        "wall-next": 511,
+        "home": 410
+      }
+    },
+    {
+      "scenario": "warm-max",
+      "run": 2,
+      "totalMs": 1700,
+      "createMs": 1270,
+      "buildMs": 430,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 32,
+          "n": 1,
+          "first": 164,
+          "last": 196
+        },
+        "db.upsertUpPeriod": {
+          "ms": 3,
+          "n": 12,
+          "first": 196,
+          "last": 1271
+        },
+        "db.upsertBanner": {
+          "ms": 7,
+          "n": 12,
+          "first": 197,
+          "last": 1273
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 56,
+          "n": 4,
+          "first": 200,
+          "last": 1285
+        },
+        "db.mergeRecords": {
+          "ms": 15,
+          "n": 7,
+          "first": 302,
+          "last": 1228
+        },
+        "statsInner": {
+          "ms": 801,
+          "n": 1,
+          "first": 2,
+          "last": 803
+        },
+        "stats": {
+          "ms": 802,
+          "n": 1,
+          "first": 2,
+          "last": 803
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 15,
+          "n": 2,
+          "first": 1243,
+          "last": 1293
+        },
+        "sync": {
+          "ms": 1249,
+          "n": 1,
+          "first": 2,
+          "last": 1251
+        },
+        "archiveCalendarMetadata": {
+          "ms": 32,
+          "n": 2,
+          "first": 1251,
+          "last": 1286
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 1293,
+          "last": 1296
+        },
+        "pngEncode": {
+          "ms": 322,
+          "n": 1,
+          "first": 1377,
+          "last": 1699
+        },
+        "render": {
+          "ms": 403,
+          "n": 1,
+          "first": 1296,
+          "last": 1699
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 1,
+        "stats:hist_pool_stat": 1
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1265220,
+      "views": {
+        "wall": 656,
+        "versions": 372,
+        "cycles": 557,
+        "wall-next": 572,
+        "home": 476
+      }
+    },
+    {
+      "scenario": "warm-max",
+      "run": 3,
+      "totalMs": 1757,
+      "createMs": 1306,
+      "buildMs": 450,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 32,
+          "n": 1,
+          "first": 178,
+          "last": 210
+        },
+        "db.upsertUpPeriod": {
+          "ms": 3,
+          "n": 12,
+          "first": 210,
+          "last": 1307
+        },
+        "db.upsertBanner": {
+          "ms": 7,
+          "n": 12,
+          "first": 211,
+          "last": 1309
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 54,
+          "n": 4,
+          "first": 214,
+          "last": 1322
+        },
+        "db.mergeRecords": {
+          "ms": 24,
+          "n": 7,
+          "first": 319,
+          "last": 1269
+        },
+        "statsInner": {
+          "ms": 813,
+          "n": 1,
+          "first": 2,
+          "last": 815
+        },
+        "stats": {
+          "ms": 813,
+          "n": 1,
+          "first": 2,
+          "last": 815
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 15,
+          "n": 2,
+          "first": 1282,
+          "last": 1329
+        },
+        "sync": {
+          "ms": 1288,
+          "n": 1,
+          "first": 2,
+          "last": 1290
+        },
+        "archiveCalendarMetadata": {
+          "ms": 31,
+          "n": 2,
+          "first": 1290,
+          "last": 1322
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 1329,
+          "last": 1332
+        },
+        "pngEncode": {
+          "ms": 334,
+          "n": 1,
+          "first": 1421,
+          "last": 1755
+        },
+        "render": {
+          "ms": 424,
+          "n": 1,
+          "first": 1332,
+          "last": 1755
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 1,
+        "stats:hist_pool_stat": 1
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1265220,
+      "views": {
+        "wall": 588,
+        "versions": 403,
+        "cycles": 620,
+        "wall-next": 514,
+        "home": 431
+      }
+    },
+    {
+      "scenario": "warm-max",
+      "run": 4,
+      "totalMs": 1710,
+      "createMs": 1246,
+      "buildMs": 464,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 23,
+          "n": 1,
+          "first": 160,
+          "last": 182
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 182,
+          "last": 1247
+        },
+        "db.upsertBanner": {
+          "ms": 5,
+          "n": 12,
+          "first": 183,
+          "last": 1248
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 50,
+          "n": 4,
+          "first": 185,
+          "last": 1261
+        },
+        "db.mergeRecords": {
+          "ms": 16,
+          "n": 7,
+          "first": 286,
+          "last": 1209
+        },
+        "statsInner": {
+          "ms": 816,
+          "n": 1,
+          "first": 2,
+          "last": 818
+        },
+        "stats": {
+          "ms": 817,
+          "n": 1,
+          "first": 1,
+          "last": 818
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 15,
+          "n": 2,
+          "first": 1222,
+          "last": 1269
+        },
+        "sync": {
+          "ms": 1228,
+          "n": 1,
+          "first": 2,
+          "last": 1230
+        },
+        "archiveCalendarMetadata": {
+          "ms": 30,
+          "n": 2,
+          "first": 1230,
+          "last": 1261
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 1269,
+          "last": 1272
+        },
+        "pngEncode": {
+          "ms": 335,
+          "n": 1,
+          "first": 1373,
+          "last": 1708
+        },
+        "render": {
+          "ms": 436,
+          "n": 1,
+          "first": 1272,
+          "last": 1708
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 1,
+        "stats:hist_pool_stat": 1
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1265220,
+      "views": {
+        "wall": 590,
+        "versions": 333,
+        "cycles": 543,
+        "wall-next": 460,
+        "home": 369
+      }
+    },
+    {
+      "scenario": "stale-median",
+      "run": 0,
+      "totalMs": 4746,
+      "createMs": 4365,
+      "buildMs": 381,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 24,
+          "n": 1,
+          "first": 162,
+          "last": 186
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 186,
+          "last": 4366
+        },
+        "db.upsertBanner": {
+          "ms": 6,
+          "n": 12,
+          "first": 187,
+          "last": 4367
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 20,
+          "n": 4,
+          "first": 190,
+          "last": 4372
+        },
+        "db.mergeRecords": {
+          "ms": 25,
+          "n": 7,
+          "first": 286,
+          "last": 1225
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 4,
+          "n": 2,
+          "first": 1229,
+          "last": 4374
+        },
+        "sync": {
+          "ms": 1228,
+          "n": 1,
+          "first": 5,
+          "last": 1232
+        },
+        "statsInner": {
+          "ms": 4352,
+          "n": 1,
+          "first": 5,
+          "last": 4356
+        },
+        "stats": {
+          "ms": 4352,
+          "n": 1,
+          "first": 5,
+          "last": 4356
+        },
+        "archiveCalendarMetadata": {
+          "ms": 14,
+          "n": 2,
+          "first": 4357,
+          "last": 4372
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 4374,
+          "last": 4377
+        },
+        "pngEncode": {
+          "ms": 300,
+          "n": 1,
+          "first": 4445,
+          "last": 4745
+        },
+        "render": {
+          "ms": 368,
+          "n": 1,
+          "first": 4377,
+          "last": 4745
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 6,
+        "stats:hist_pool_stat": 6
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1409636
+    },
+    {
+      "scenario": "stale-median",
+      "run": 1,
+      "totalMs": 4742,
+      "createMs": 4331,
+      "buildMs": 411,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 26,
+          "n": 1,
+          "first": 168,
+          "last": 194
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 194,
+          "last": 4332
+        },
+        "db.upsertBanner": {
+          "ms": 6,
+          "n": 12,
+          "first": 195,
+          "last": 4334
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 18,
+          "n": 4,
+          "first": 198,
+          "last": 4338
+        },
+        "db.mergeRecords": {
+          "ms": 18,
+          "n": 7,
+          "first": 293,
+          "last": 1216
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 4,
+          "n": 2,
+          "first": 1220,
+          "last": 4340
+        },
+        "sync": {
+          "ms": 1221,
+          "n": 1,
+          "first": 2,
+          "last": 1223
+        },
+        "statsInner": {
+          "ms": 4323,
+          "n": 1,
+          "first": 2,
+          "last": 4325
+        },
+        "stats": {
+          "ms": 4324,
+          "n": 1,
+          "first": 1,
+          "last": 4325
+        },
+        "archiveCalendarMetadata": {
+          "ms": 12,
+          "n": 2,
+          "first": 4325,
+          "last": 4338
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 4340,
+          "last": 4344
+        },
+        "pngEncode": {
+          "ms": 321,
+          "n": 1,
+          "first": 4420,
+          "last": 4740
+        },
+        "render": {
+          "ms": 397,
+          "n": 1,
+          "first": 4344,
+          "last": 4740
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 6,
+        "stats:hist_pool_stat": 6
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1409636
+    },
+    {
+      "scenario": "stale-median",
+      "run": 2,
+      "totalMs": 4689,
+      "createMs": 4313,
+      "buildMs": 376,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 23,
+          "n": 1,
+          "first": 167,
+          "last": 189
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 190,
+          "last": 4314
+        },
+        "db.upsertBanner": {
+          "ms": 5,
+          "n": 12,
+          "first": 190,
+          "last": 4316
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 19,
+          "n": 4,
+          "first": 192,
+          "last": 4320
+        },
+        "db.mergeRecords": {
+          "ms": 15,
+          "n": 7,
+          "first": 291,
+          "last": 1220
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 4,
+          "n": 2,
+          "first": 1224,
+          "last": 4322
+        },
+        "sync": {
+          "ms": 1225,
+          "n": 1,
+          "first": 1,
+          "last": 1226
+        },
+        "statsInner": {
+          "ms": 4305,
+          "n": 1,
+          "first": 1,
+          "last": 4305
+        },
+        "stats": {
+          "ms": 4305,
+          "n": 1,
+          "first": 1,
+          "last": 4305
+        },
+        "archiveCalendarMetadata": {
+          "ms": 13,
+          "n": 2,
+          "first": 4306,
+          "last": 4320
+        },
+        "model": {
+          "ms": 2,
+          "n": 1,
+          "first": 4322,
+          "last": 4324
+        },
+        "pngEncode": {
+          "ms": 296,
+          "n": 1,
+          "first": 4391,
+          "last": 4688
+        },
+        "render": {
+          "ms": 364,
+          "n": 1,
+          "first": 4324,
+          "last": 4688
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 6,
+        "stats:hist_pool_stat": 6
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1409636
+    },
+    {
+      "scenario": "stale-median",
+      "run": 3,
+      "totalMs": 4706,
+      "createMs": 4353,
+      "buildMs": 353,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 28,
+          "n": 1,
+          "first": 155,
+          "last": 183
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 183,
+          "last": 4354
+        },
+        "db.upsertBanner": {
+          "ms": 5,
+          "n": 12,
+          "first": 184,
+          "last": 4356
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 17,
+          "n": 4,
+          "first": 186,
+          "last": 4360
+        },
+        "db.mergeRecords": {
+          "ms": 15,
+          "n": 7,
+          "first": 280,
+          "last": 1203
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 4,
+          "n": 2,
+          "first": 1208,
+          "last": 4362
+        },
+        "sync": {
+          "ms": 1209,
+          "n": 1,
+          "first": 1,
+          "last": 1210
+        },
+        "statsInner": {
+          "ms": 4347,
+          "n": 1,
+          "first": 1,
+          "last": 4348
+        },
+        "stats": {
+          "ms": 4347,
+          "n": 1,
+          "first": 1,
+          "last": 4348
+        },
+        "archiveCalendarMetadata": {
+          "ms": 11,
+          "n": 2,
+          "first": 4348,
+          "last": 4360
+        },
+        "model": {
+          "ms": 2,
+          "n": 1,
+          "first": 4362,
+          "last": 4364
+        },
+        "pngEncode": {
+          "ms": 277,
+          "n": 1,
+          "first": 4428,
+          "last": 4705
+        },
+        "render": {
+          "ms": 341,
+          "n": 1,
+          "first": 4364,
+          "last": 4705
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 6,
+        "stats:hist_pool_stat": 6
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1409636
+    },
+    {
+      "scenario": "stale-median",
+      "run": 4,
+      "totalMs": 4664,
+      "createMs": 4327,
+      "buildMs": 337,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 27,
+          "n": 1,
+          "first": 147,
+          "last": 174
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 174,
+          "last": 4327
+        },
+        "db.upsertBanner": {
+          "ms": 5,
+          "n": 12,
+          "first": 175,
+          "last": 4329
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 22,
+          "n": 4,
+          "first": 176,
+          "last": 4333
+        },
+        "db.mergeRecords": {
+          "ms": 16,
+          "n": 7,
+          "first": 273,
+          "last": 1202
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 4,
+          "n": 2,
+          "first": 1207,
+          "last": 4335
+        },
+        "sync": {
+          "ms": 1208,
+          "n": 1,
+          "first": 1,
+          "last": 1209
+        },
+        "statsInner": {
+          "ms": 4320,
+          "n": 1,
+          "first": 1,
+          "last": 4321
+        },
+        "stats": {
+          "ms": 4320,
+          "n": 1,
+          "first": 1,
+          "last": 4321
+        },
+        "archiveCalendarMetadata": {
+          "ms": 11,
+          "n": 2,
+          "first": 4321,
+          "last": 4333
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 4335,
+          "last": 4338
+        },
+        "pngEncode": {
+          "ms": 263,
+          "n": 1,
+          "first": 4400,
+          "last": 4663
+        },
+        "render": {
+          "ms": 325,
+          "n": 1,
+          "first": 4338,
+          "last": 4663
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 6,
+        "stats:hist_pool_stat": 6
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1409636
+    },
+    {
+      "scenario": "stale-max",
+      "run": 0,
+      "totalMs": 4759,
+      "createMs": 4375,
+      "buildMs": 384,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 25,
+          "n": 1,
+          "first": 166,
+          "last": 191
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 191,
+          "last": 4376
+        },
+        "db.upsertBanner": {
+          "ms": 5,
+          "n": 12,
+          "first": 192,
+          "last": 4377
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 52,
+          "n": 4,
+          "first": 194,
+          "last": 4389
+        },
+        "db.mergeRecords": {
+          "ms": 21,
+          "n": 7,
+          "first": 290,
+          "last": 1244
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 13,
+          "n": 2,
+          "first": 1258,
+          "last": 4395
+        },
+        "sync": {
+          "ms": 1263,
+          "n": 1,
+          "first": 2,
+          "last": 1265
+        },
+        "statsInner": {
+          "ms": 4357,
+          "n": 1,
+          "first": 2,
+          "last": 4359
+        },
+        "stats": {
+          "ms": 4357,
+          "n": 1,
+          "first": 2,
+          "last": 4359
+        },
+        "archiveCalendarMetadata": {
+          "ms": 28,
+          "n": 2,
+          "first": 4360,
+          "last": 4389
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 4395,
+          "last": 4398
+        },
+        "pngEncode": {
+          "ms": 290,
+          "n": 1,
+          "first": 4468,
+          "last": 4758
+        },
+        "render": {
+          "ms": 360,
+          "n": 1,
+          "first": 4398,
+          "last": 4758
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 6,
+        "stats:hist_pool_stat": 6
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1265220
+    },
+    {
+      "scenario": "stale-max",
+      "run": 1,
+      "totalMs": 4751,
+      "createMs": 4353,
+      "buildMs": 398,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 46,
+          "n": 1,
+          "first": 166,
+          "last": 213
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 213,
+          "last": 4354
+        },
+        "db.upsertBanner": {
+          "ms": 6,
+          "n": 12,
+          "first": 214,
+          "last": 4356
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 58,
+          "n": 4,
+          "first": 215,
+          "last": 4372
+        },
+        "db.mergeRecords": {
+          "ms": 15,
+          "n": 7,
+          "first": 318,
+          "last": 1241
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 13,
+          "n": 2,
+          "first": 1257,
+          "last": 4378
+        },
+        "sync": {
+          "ms": 1262,
+          "n": 1,
+          "first": 2,
+          "last": 1264
+        },
+        "statsInner": {
+          "ms": 4333,
+          "n": 1,
+          "first": 2,
+          "last": 4335
+        },
+        "stats": {
+          "ms": 4333,
+          "n": 1,
+          "first": 2,
+          "last": 4335
+        },
+        "archiveCalendarMetadata": {
+          "ms": 35,
+          "n": 2,
+          "first": 4336,
+          "last": 4372
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 4378,
+          "last": 4381
+        },
+        "pngEncode": {
+          "ms": 300,
+          "n": 1,
+          "first": 4450,
+          "last": 4750
+        },
+        "render": {
+          "ms": 369,
+          "n": 1,
+          "first": 4381,
+          "last": 4750
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 6,
+        "stats:hist_pool_stat": 6
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1265220
+    },
+    {
+      "scenario": "stale-max",
+      "run": 2,
+      "totalMs": 4829,
+      "createMs": 4346,
+      "buildMs": 483,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 27,
+          "n": 1,
+          "first": 173,
+          "last": 200
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 201,
+          "last": 4346
+        },
+        "db.upsertBanner": {
+          "ms": 6,
+          "n": 12,
+          "first": 202,
+          "last": 4348
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 60,
+          "n": 4,
+          "first": 204,
+          "last": 4361
+        },
+        "db.mergeRecords": {
+          "ms": 36,
+          "n": 7,
+          "first": 314,
+          "last": 1286
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 14,
+          "n": 2,
+          "first": 1299,
+          "last": 4368
+        },
+        "sync": {
+          "ms": 1289,
+          "n": 1,
+          "first": 18,
+          "last": 1306
+        },
+        "statsInner": {
+          "ms": 4312,
+          "n": 1,
+          "first": 18,
+          "last": 4329
+        },
+        "stats": {
+          "ms": 4312,
+          "n": 1,
+          "first": 18,
+          "last": 4329
+        },
+        "archiveCalendarMetadata": {
+          "ms": 29,
+          "n": 2,
+          "first": 4330,
+          "last": 4361
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 4368,
+          "last": 4371
+        },
+        "pngEncode": {
+          "ms": 312,
+          "n": 1,
+          "first": 4453,
+          "last": 4765
+        },
+        "render": {
+          "ms": 395,
+          "n": 1,
+          "first": 4371,
+          "last": 4765
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 6,
+        "stats:hist_pool_stat": 6
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1265220
+    },
+    {
+      "scenario": "stale-max",
+      "run": 3,
+      "totalMs": 4743,
+      "createMs": 4360,
+      "buildMs": 383,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 23,
+          "n": 1,
+          "first": 170,
+          "last": 193
+        },
+        "db.upsertUpPeriod": {
+          "ms": 2,
+          "n": 12,
+          "first": 193,
+          "last": 4361
+        },
+        "db.upsertBanner": {
+          "ms": 6,
+          "n": 12,
+          "first": 194,
+          "last": 4363
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 54,
+          "n": 4,
+          "first": 196,
+          "last": 4375
+        },
+        "db.mergeRecords": {
+          "ms": 16,
+          "n": 7,
+          "first": 295,
+          "last": 1220
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 15,
+          "n": 2,
+          "first": 1238,
+          "last": 4382
+        },
+        "sync": {
+          "ms": 1243,
+          "n": 1,
+          "first": 3,
+          "last": 1246
+        },
+        "statsInner": {
+          "ms": 4341,
+          "n": 1,
+          "first": 2,
+          "last": 4343
+        },
+        "stats": {
+          "ms": 4341,
+          "n": 1,
+          "first": 2,
+          "last": 4343
+        },
+        "archiveCalendarMetadata": {
+          "ms": 30,
+          "n": 2,
+          "first": 4344,
+          "last": 4375
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 4382,
+          "last": 4385
+        },
+        "pngEncode": {
+          "ms": 288,
+          "n": 1,
+          "first": 4455,
+          "last": 4742
+        },
+        "render": {
+          "ms": 357,
+          "n": 1,
+          "first": 4385,
+          "last": 4742
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 6,
+        "stats:hist_pool_stat": 6
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1265220
+    },
+    {
+      "scenario": "stale-max",
+      "run": 4,
+      "totalMs": 4877,
+      "createMs": 4405,
+      "buildMs": 472,
+      "phases": {
+        "cacheSimulationCalendar": {
+          "ms": 31,
+          "n": 1,
+          "first": 170,
+          "last": 201
+        },
+        "db.upsertUpPeriod": {
+          "ms": 3,
+          "n": 12,
+          "first": 201,
+          "last": 4406
+        },
+        "db.upsertBanner": {
+          "ms": 9,
+          "n": 12,
+          "first": 202,
+          "last": 4411
+        },
+        "db.classifyUnresolvedBannerRecords": {
+          "ms": 68,
+          "n": 4,
+          "first": 205,
+          "last": 4427
+        },
+        "db.mergeRecords": {
+          "ms": 24,
+          "n": 7,
+          "first": 309,
+          "last": 1235
+        },
+        "db.classifyUnresolvedUpRecords": {
+          "ms": 15,
+          "n": 2,
+          "first": 1247,
+          "last": 4435
+        },
+        "sync": {
+          "ms": 1237,
+          "n": 1,
+          "first": 18,
+          "last": 1255
+        },
+        "statsInner": {
+          "ms": 4361,
+          "n": 1,
+          "first": 18,
+          "last": 4379
+        },
+        "stats": {
+          "ms": 4361,
+          "n": 1,
+          "first": 18,
+          "last": 4379
+        },
+        "archiveCalendarMetadata": {
+          "ms": 43,
+          "n": 2,
+          "first": 4379,
+          "last": 4427
+        },
+        "model": {
+          "ms": 3,
+          "n": 1,
+          "first": 4435,
+          "last": 4438
+        },
+        "pngEncode": {
+          "ms": 321,
+          "n": 1,
+          "first": 4547,
+          "last": 4868
+        },
+        "render": {
+          "ms": 430,
+          "n": 1,
+          "first": 4438,
+          "last": 4868
+        }
+      },
+      "network": {
+        "record:cur_gacha_detail": 1,
+        "stats:index": 1,
+        "record:gacha_calendar": 1,
+        "record:gacha_record": 7,
+        "stats:cur_pool_stat": 6,
+        "stats:hist_pool_stat": 6
+      },
+      "cachedCalls": 2,
+      "pngBytes": 1265220
+    }
+  ]
+}
