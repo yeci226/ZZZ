@@ -1,12 +1,12 @@
 const mockCards = jest.fn(async () => [Buffer.from("png")]);
 const mockOpen = jest.fn();
 jest.mock("../src/utilities/utilities.js", () => ({
-  getUserLang: jest.fn(async () => "tw"), getRedeemCodes: jest.fn(async () => []),
+  getUserLang: jest.fn(async () => "tw"), getRedeemCodes: jest.fn(async () => []), peekRedeemCodes: jest.fn(async () => null),
   getUserUid: jest.fn(async () => "130000001"), getUserCookie: jest.fn(async () => "cookie"),
   updateCookie: jest.fn(), getRandomColor: () => "#ffffff", failedReply: jest.fn(),
 }));
 jest.mock("../src/utilities/accountStore.js", () => ({ getLegacyAccountAtIndex: jest.fn(async () => ({ uid: "130000001", cookie: "cookie", nickname: "Test" })) }));
-jest.mock("../src/utilities/accountAccess.js", () => ({ blockExpiredAccount: jest.fn(async () => false) }));
+jest.mock("../src/utilities/accountAccess.js", () => ({ blockExpiredAccount: jest.fn(async () => false), inspectAccountAccess: jest.fn(async () => ({ status: "ready" })) }));
 jest.mock("../src/utilities/core/logger.js", () => ({ __esModule: true, default: class { info() {} error() {} } }));
 jest.mock("../src/utilities/core/redeemEngine.js", () => ({ ...jest.requireActual("../src/utilities/core/redeemEngine.js"), recordedRedeemCodes: jest.fn(async () => []), recordManualRedeem: jest.fn() }));
 jest.mock("../src/utilities/canvas/redeemCard.js", () => ({ buildZZZRedeemCards: (...args: any[]) => (mockCards as any)(...args), redeemSummaryText: () => "兌換成功" }));
@@ -18,7 +18,7 @@ import { getRedeemCodes, getUserUid } from "../src/utilities/utilities.js";
 import { getLegacyAccountAtIndex } from "../src/utilities/accountStore.js";
 import { recordedRedeemCodes } from "../src/utilities/core/redeemEngine.js";
 function interaction(subcommand: string): any {
-  return { user: { id: "owner" }, locale: "zh-TW", options: { getSubcommand: () => subcommand, getUser: () => null, getString: (key: string) => key === "code" ? "EXAMPLE" : null }, deferReply: jest.fn(), editReply: jest.fn(), followUp: jest.fn() };
+  return { user: { id: "owner" }, locale: "zh-TW", options: { getSubcommand: () => subcommand, getUser: () => null, getString: (key: string) => key === "code" ? "EXAMPLE" : null }, deferReply: jest.fn(), editReply: jest.fn(), followUp: jest.fn(), reply: jest.fn() };
 }
 beforeEach(() => {
   jest.clearAllMocks();

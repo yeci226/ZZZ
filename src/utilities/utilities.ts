@@ -130,20 +130,68 @@ export async function parsePostContent(content: string) {
 }
 
 let _redeemCodesCache: { data: any[]; timestamp: number } | null = null;
-const REDEEM_CODES_CACHE_TTL = 10 * 60 * 1000; // 10 minutes
+let _redeemCodesFetch: Promise<any[]> | null = null;
+let _redeemCodesWarmer: ReturnType<typeof setInterval> | undefined;
+let _redeemCodesWarmFailing = false;
+export const REDEEM_CODES_CACHE_TTL = 10 * 60 * 1000; // 10 minutes
+// Refresh before the TTL ends so a served list is never older than it is today.
+export const REDEEM_CODES_WARM_AGE = 8 * 60 * 1000;
+const REDEEM_CODES_KEY = "redeemCodesCacheV2";
 
-export async function getRedeemCodes() {
-  if (_redeemCodesCache && Date.now() - _redeemCodesCache.timestamp < REDEEM_CODES_CACHE_TTL) {
-    return _redeemCodesCache.data;
-  }
+const isFreshCodes = (entry: any, maxAge = REDEEM_CODES_CACHE_TTL) =>
+  !!entry && Array.isArray(entry.data) && Date.now() - Number(entry.timestamp) < maxAge;
 
-  const saved = _redeemCodesCache || await client.db.get("redeemCodesCacheV2");
+/**
+ * Cached list only, never the network: the in-process copy, else the copy any
+ * cluster saved in the shared database, when either is younger than the TTL.
+ */
+export async function peekRedeemCodes(): Promise<any[] | null> {
+  if (isFreshCodes(_redeemCodesCache)) return _redeemCodesCache!.data;
+  const saved = await client.db.get(REDEEM_CODES_KEY).catch(() => null);
+  if (!isFreshCodes(saved)) return null;
   try {
+    _redeemCodesCache = { data: normalizeCodes(saved.data), timestamp: Number(saved.timestamp) };
+    return _redeemCodesCache.data;
+  } catch { return null; }
+}
+
+function fetchRedeemCodes(): Promise<any[]> {
+  // One request per process at a time; callers arriving meanwhile share it.
+  _redeemCodesFetch ??= (async () => {
     const { data } = await axios.get("https://hoyo-codes.seria.moe/codes?game=nap", { timeout: 10000 });
     const codes = normalizeCodes(data.codes);
     _redeemCodesCache = { data: codes, timestamp: Date.now() };
-    await client.db.set("redeemCodesCacheV2", _redeemCodesCache);
+    await client.db.set(REDEEM_CODES_KEY, _redeemCodesCache);
     return codes;
+  })().finally(() => { _redeemCodesFetch = null; });
+  return _redeemCodesFetch;
+}
+
+/** Keeps the shared copy younger than REDEEM_CODES_WARM_AGE; clusters coordinate through the database. */
+function startRedeemCodesWarmer() {
+  if (_redeemCodesWarmer) return;
+  _redeemCodesWarmer = setInterval(async () => {
+    try {
+      const saved = _redeemCodesFetch ? null : await client.db.get(REDEEM_CODES_KEY);
+      if (_redeemCodesFetch || isFreshCodes(saved, REDEEM_CODES_WARM_AGE)) return;
+      await fetchRedeemCodes();
+      _redeemCodesWarmFailing = false;
+    } catch {
+      if (!_redeemCodesWarmFailing) new Logger("Utilities").error("兌換碼來源背景更新失敗，下次查詢時重試");
+      _redeemCodesWarmFailing = true;
+    }
+  }, 60 * 1000);
+  _redeemCodesWarmer.unref?.();
+}
+
+export async function getRedeemCodes() {
+  startRedeemCodesWarmer();
+  const cached = await peekRedeemCodes();
+  if (cached) return cached;
+
+  const saved = _redeemCodesCache || await client.db.get(REDEEM_CODES_KEY);
+  try {
+    return await fetchRedeemCodes();
   } catch (error) {
     new Logger("Utilities").error("兌換碼來源暫時無法使用，保留最後有效清單");
     if (saved) return normalizeCodes(saved.data);
