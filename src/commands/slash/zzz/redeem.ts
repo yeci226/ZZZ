@@ -26,9 +26,7 @@ import { QuickDB } from "quick.db";
 import { getLegacyAccountAtIndex } from "../../../utilities/accountStore.js";
 import { blockExpiredAccount, inspectAccountAccess } from "../../../utilities/accountAccess.js";
 import { resolveZzzRegion } from "../../../utilities/zzz/region.js";
-
-/** Wait after each redeem-all exchange before the next one (unchanged pacing). */
-export const REDEEM_ALL_GAP_MS = 3000;
+import { accountPacer, REDEEM_COOLDOWN_MS } from "../../../utilities/zzz/redeemPacing.js";
 
 export async function redeemCodeDirect(
   uid: string,
@@ -375,15 +373,20 @@ export default {
       // No authentication is needed when every code is already recorded.
       if (await blockExpiredAccount(interaction, db, { ownerId: targetUser.id, accountIndex, account: redeemAllAccount, scope: "redeem" })) return;
 
+      // One window per game account, shared with auto-redeem and other clusters.
+      const pacer = accountPacer(db, String(uid || ""));
+      let progress: Promise<unknown> = Promise.resolve();
       for (let i = 0; i < noRedeemedCodes.length; i++) {
         const code = noRedeemedCodes[i];
+        // The progress edit runs during the cooldown wait; edits stay in order.
+        await progress;
+        progress = Promise.resolve(interaction.editReply({
+          content: "",
+          embeds: [createProgressEmbed(noRedeemedCodes, i, tr)],
+        })).catch(() => {});
         try {
-          await interaction.editReply({
-            content: "",
-            embeds: [createProgressEmbed(noRedeemedCodes, i, tr)],
-          });
-
-          const res = await redeemCodeDirect(uid || "", redeemAllCookie, code.code, redeemAllAccount?.region);
+          // Only the final reply after any cooldown retries is recorded and shown.
+          const res = await pacer.run(() => redeemCodeDirect(uid || "", redeemAllCookie, code.code, redeemAllAccount?.region));
           recordManualRedeem(db, String(uid), code.code, res);
           const result = await handleRedeemResult(
             code.code,
@@ -393,14 +396,12 @@ export default {
           );
           code.status = result.status;
           code.message = result.message;
-
-          // Pacing between exchanges is unchanged; nothing follows the last one.
-          if (i < noRedeemedCodes.length - 1) await new Promise((resolve) => setTimeout(resolve, REDEEM_ALL_GAP_MS));
         } catch (e: any) {
           code.status = "failed";
           code.message = safeRedeemMessage(e.message);
         }
       }
+      await progress;
 
 
       // Update cookie after successful redeemall (mirrors redeem subcommand behavior).
@@ -525,12 +526,13 @@ export default {
         await recordedRedeemCodes(db, String(uid));
 
       try {
-        const res = await redeemCodeDirect(
+        // Waits out this account's cooldown window (shared with auto-redeem) and retries -2016.
+        const res = await accountPacer(db, String(uid)).run(() => redeemCodeDirect(
           uid,
           userAccount.cookie,
           code,
           userAccount.region,
-        );
+        ));
 
         recordManualRedeem(db, String(uid), code, res);
       const result = await handleRedeemResult(
@@ -662,6 +664,16 @@ export async function handleRedeemResult(
   return { status, message };
 }
 
+/**
+ * Shown when code `index` starts: every code after the first waits one cooldown
+ * window (the current one included, unless it is the first), plus about a second
+ * for the last exchange and the result card.
+ */
+export function redeemAllSecondsLeft(total: number, index: number): number {
+  const windows = total - index - (index === 0 ? 1 : 0);
+  return Math.ceil((windows * REDEEM_COOLDOWN_MS + 1000) / 1000);
+}
+
 function createProgressEmbed(codes: any[], currentIndex: number, tr: any) {
   const processedResults = codes
     .slice(0, currentIndex)
@@ -684,7 +696,7 @@ function createProgressEmbed(codes: any[], currentIndex: number, tr: any) {
     .setDescription(
       tr("redeem_ProcessingDesc", {
         noRedeemedCodes: codes.length - currentIndex,
-        seconds: (codes.length - currentIndex) * 3,
+        seconds: redeemAllSecondsLeft(codes.length, currentIndex),
       }) +
         "\n\n" +
         (processedResults

@@ -10,7 +10,8 @@ jest.mock("../src/utilities/core/logger.js", () => ({ __esModule: true, default:
 jest.mock("../src/utilities/core/redeemEngine.js", () => ({ ...jest.requireActual("../src/utilities/core/redeemEngine.js"), recordedRedeemCodes: jest.fn(async () => []), recordManualRedeem: jest.fn() }));
 jest.mock("../src/utilities/canvas/redeemCard.js", () => ({ buildZZZRedeemCards: (...args: any[]) => (mockCards as any)(...args), redeemSummaryText: () => "ok" }));
 import { EmbedBuilder } from "discord.js";
-import redeem, { REDEEM_ALL_GAP_MS } from "../src/commands/slash/zzz/redeem.js";
+import redeem from "../src/commands/slash/zzz/redeem.js";
+import { REDEEM_COOLDOWN_MS as REDEEM_ALL_GAP_MS } from "../src/utilities/zzz/redeemPacing.js";
 import { getRedeemCodes, peekRedeemCodes, updateCookie } from "../src/utilities/utilities.js";
 import { blockExpiredAccount, inspectAccountAccess } from "../src/utilities/accountAccess.js";
 
@@ -98,7 +99,7 @@ test("an error before the ack settles is thrown only after it", async () => {
   await expect(work).rejects.toThrow("db down");
 });
 
-test.each([1, 3])("redeem all with %i codes keeps the gap between exchanges and none after the last", async count => {
+test.each([1, 3])("redeem all with %i codes spaces exchanges one cooldown window apart and never waits after the last", async count => {
   jest.useFakeTimers();
   const codes = Array.from({ length: count }, (_, n) => ({ code: `C${n}` }));
   jest.mocked(getRedeemCodes).mockResolvedValueOnce(codes as any);
