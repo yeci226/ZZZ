@@ -342,7 +342,13 @@ export class GachaArchiveStore {
     if (!this.tableColumns("official_stat_pools").has("type_fingerprint")) {
       // Index entry of the channel the current-version row was fetched for; lets
       // an unchanged channel reuse its stored pools (see gachaStatSync.ts).
-      this.db.exec("ALTER TABLE official_stat_pools ADD COLUMN type_fingerprint TEXT");
+      // Cluster processes open the archive independently; another one may have
+      // added the column between the check and this statement.
+      try {
+        this.db.exec("ALTER TABLE official_stat_pools ADD COLUMN type_fingerprint TEXT");
+      } catch (error) {
+        if (!/duplicate column name/i.test(String((error as Error)?.message))) throw error;
+      }
     }
     if (!this.tableColumns("signal_log_sessions").has("view")) {
       this.db.exec("ALTER TABLE signal_log_sessions ADD COLUMN view TEXT NOT NULL DEFAULT 'overview'");
