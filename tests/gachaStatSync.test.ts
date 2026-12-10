@@ -75,6 +75,17 @@ describe("syncOfficialGachaStats", () => {
     expect(store.listOfficialStatPools("owner", "1300000001").map((row) => [row.category, row.version, row.pools])).toEqual(before);
   });
 
+  it("refetches every channel when the statistics language changes", async () => {
+    Object.assign(fake, { lang: "zh-tw" });
+    await run();
+    fake.currentPools.mockClear();
+    await run();
+    expect(fake.currentPools).not.toHaveBeenCalled();
+    Object.assign(fake, { lang: "en-us" });
+    await run();
+    expect(fake.currentPools.mock.calls).toEqual([["character_up"], ["standard"]]);
+  });
+
   it("refetches only the channel whose index entry changed", async () => {
     await run();
     fake.currentPools.mockClear();

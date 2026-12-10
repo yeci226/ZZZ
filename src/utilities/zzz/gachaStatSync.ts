@@ -11,9 +11,9 @@ export const STAT_POOL_REUSE_MAX_AGE_MS = 6 * 60 * 60 * 1000;
  * Everything the index says about one channel. Pool statistics are derived
  * from the channel's pulls, so while this is unchanged no pull was added.
  */
-export function statTypeFingerprint(currentVersion: string, type: GachaStatType): string {
+export function statTypeFingerprint(currentVersion: string, type: GachaStatType, lang = ""): string {
   return JSON.stringify([
-    currentVersion, type.totalCount, type.sCount, type.upCount, type.averageUp,
+    lang, currentVersion, type.totalCount, type.sCount, type.upCount, type.averageUp,
     type.currentPity, type.toHardPity, type.versions,
   ]);
 }
@@ -32,11 +32,12 @@ export function canReuseStoredPools(input: {
   rows: StoredPoolRow[];
   periodBoundaries: string[];
   now?: number;
+  lang?: string;
 }): boolean {
   const { index, type, rows } = input;
   const now = input.now ?? Date.now();
   const current = rows.find((row) => row.version === index.currentVersion && !row.final);
-  if (!current || current.typeFingerprint !== statTypeFingerprint(index.currentVersion, type)) return false;
+  if (!current || current.typeFingerprint !== statTypeFingerprint(index.currentVersion, type, input.lang)) return false;
   const fetchedAt = Date.parse(current.fetchedAt);
   if (!Number.isFinite(fetchedAt) || fetchedAt > now || now - fetchedAt > STAT_POOL_REUSE_MAX_AGE_MS) return false;
   const complete = type.versions.every((version) => version === index.currentVersion
@@ -82,7 +83,7 @@ export async function syncOfficialGachaStats(options: {
       ? archive.listUpPeriods(region, category).flatMap((period) => [period.startAt, period.endAt])
         .filter((value): value is string => !!value)
       : [];
-    if (canReuseStoredPools({ index, type, rows, periodBoundaries })) {
+    if (canReuseStoredPools({ index, type, rows, periodBoundaries, lang: client.lang })) {
       reused += 1;
       continue;
     }
@@ -105,7 +106,7 @@ export async function syncOfficialGachaStats(options: {
     // Written last: the fingerprint marks this channel's pools as complete.
     archive.saveOfficialStatPools(
       ownerId, uid, category, index.currentVersion, currentPoolsToSave, false,
-      statTypeFingerprint(index.currentVersion, type),
+      statTypeFingerprint(index.currentVersion, type, client.lang),
     );
   }
   return { requests, reused };

@@ -16,6 +16,8 @@ export interface GachaStatType { category: GachaStatCategory; totalCount: number
 export interface GachaStatTickets { monochrome: number; polychrome: number; encrypted: number; original: number; boopon: number }
 export interface GachaStatIndex { totalCount: number; totalS: number; currentVersion: string; tickets: GachaStatTickets; types: GachaStatType[] }
 export interface GachaStatClient {
+  /** Language the names in the returned statistics are in. */
+  readonly lang?: string;
   index(): Promise<GachaStatIndex>;
   currentPools(category: GachaStatCategory): Promise<GachaStatPool[]>;
   historyPools(category: GachaStatCategory, versions: string[]): Promise<GachaStatPool[]>;
@@ -114,6 +116,7 @@ export function createGachaStatClient(
   };
 
   return {
+    lang,
     async index() {
       const data = await get("index");
       return {
