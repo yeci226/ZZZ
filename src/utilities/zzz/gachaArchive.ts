@@ -125,6 +125,48 @@ export interface PersistedSignalLogSession {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * Pull tables are clustered on their primary key (WITHOUT ROWID). Every query
+ * filters on (owner_id, uid), which is the key's prefix, so no secondary index
+ * is needed; see gachaArchiveCompact.ts for converting an existing file.
+ */
+export function gachaRecordsTableSql(name = "gacha_records"): string {
+  return `CREATE TABLE IF NOT EXISTS ${name} (
+        owner_id TEXT NOT NULL,
+        uid TEXT NOT NULL,
+        source TEXT NOT NULL CHECK (source IN ('official', 'manual', 'rng_moe')),
+        source_rank INTEGER NOT NULL DEFAULT 0,
+        gacha_type TEXT NOT NULL,
+        channel_category TEXT NOT NULL DEFAULT 'unknown',
+        banner_id TEXT,
+        record_id TEXT NOT NULL,
+        item_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        item_type TEXT NOT NULL,
+        rarity TEXT NOT NULL,
+        pulled_at TEXT NOT NULL,
+        is_up INTEGER,
+        first_saved_at TEXT NOT NULL,
+        PRIMARY KEY (owner_id, uid, record_id),
+        FOREIGN KEY (owner_id, uid)
+          REFERENCES archive_accounts(owner_id, uid) ON DELETE CASCADE
+      ) WITHOUT ROWID`;
+}
+
+export function gachaRecordSourcesTableSql(name = "gacha_record_sources"): string {
+  return `CREATE TABLE IF NOT EXISTS ${name} (
+        owner_id TEXT NOT NULL,
+        uid TEXT NOT NULL,
+        record_id TEXT NOT NULL,
+        source TEXT NOT NULL CHECK (source IN ('official', 'manual', 'rng_moe')),
+        raw_banner_id TEXT,
+        first_seen_at TEXT NOT NULL,
+        PRIMARY KEY (owner_id, uid, record_id, source),
+        FOREIGN KEY (owner_id, uid, record_id)
+          REFERENCES gacha_records(owner_id, uid, record_id) ON DELETE CASCADE
+      ) WITHOUT ROWID`;
+}
+
 function iso(value: Date | string | number = new Date()): string {
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
 }
@@ -183,57 +225,23 @@ export class GachaArchiveStore {
           REFERENCES archive_accounts(owner_id, uid) ON DELETE CASCADE
       );
 
-      CREATE TABLE IF NOT EXISTS gacha_records (
-        owner_id TEXT NOT NULL,
-        uid TEXT NOT NULL,
-        source TEXT NOT NULL CHECK (source IN ('official', 'manual', 'rng_moe')),
-        source_rank INTEGER NOT NULL DEFAULT 0,
-        gacha_type TEXT NOT NULL,
-        channel_category TEXT NOT NULL DEFAULT 'unknown',
-        banner_id TEXT,
-        record_id TEXT NOT NULL,
-        item_id TEXT NOT NULL,
-        name TEXT NOT NULL,
-        item_type TEXT NOT NULL,
-        rarity TEXT NOT NULL,
-        pulled_at TEXT NOT NULL,
-        is_up INTEGER,
-        first_saved_at TEXT NOT NULL,
-        PRIMARY KEY (owner_id, uid, record_id),
-        FOREIGN KEY (owner_id, uid)
-          REFERENCES archive_accounts(owner_id, uid) ON DELETE CASCADE
-      );
+      ${gachaRecordsTableSql()};
 
-      CREATE TABLE IF NOT EXISTS gacha_record_sources (
-        owner_id TEXT NOT NULL,
-        uid TEXT NOT NULL,
-        record_id TEXT NOT NULL,
-        source TEXT NOT NULL CHECK (source IN ('official', 'manual', 'rng_moe')),
-        raw_banner_id TEXT,
-        first_seen_at TEXT NOT NULL,
-        PRIMARY KEY (owner_id, uid, record_id, source),
-        FOREIGN KEY (owner_id, uid, record_id)
-          REFERENCES gacha_records(owner_id, uid, record_id) ON DELETE CASCADE
-      );
+      ${gachaRecordSourcesTableSql()};
 
-      CREATE INDEX IF NOT EXISTS idx_gacha_records_lookup
-        ON gacha_records(owner_id, uid, gacha_type, pulled_at DESC, record_id DESC);
       CREATE INDEX IF NOT EXISTS idx_archive_accounts_purge
         ON archive_accounts(purge_after);
       CREATE INDEX IF NOT EXISTS idx_archive_accounts_weekly
         ON archive_accounts(weekly_enabled, orphaned_at, last_synced_at);
       -- v1 rollback tables retain the original index names after rename. Use
       -- distinct names so SQLite always builds indexes for the unified tables.
-      CREATE INDEX IF NOT EXISTS idx_gacha_records_unified_lookup
-        ON gacha_records(owner_id, uid, gacha_type, pulled_at DESC, record_id DESC);
+      -- (gacha_records / gacha_record_sources need none beyond their keys.)
       CREATE INDEX IF NOT EXISTS idx_archive_accounts_unified_purge
         ON archive_accounts(purge_after);
       CREATE INDEX IF NOT EXISTS idx_archive_accounts_unified_weekly
         ON archive_accounts(weekly_enabled, orphaned_at, last_synced_at);
       CREATE INDEX IF NOT EXISTS idx_archive_account_sources_unified_lookup
         ON archive_account_sources(owner_id, uid, source);
-      CREATE INDEX IF NOT EXISTS idx_gacha_record_sources_unified_lookup
-        ON gacha_record_sources(owner_id, uid, source, record_id);
 
       CREATE TABLE IF NOT EXISTS gacha_banners (
         owner_id TEXT NOT NULL,
@@ -331,6 +339,17 @@ export class GachaArchiveStore {
       CREATE INDEX IF NOT EXISTS idx_signal_log_sessions_account
         ON signal_log_sessions(owner_id, uid, source);
     `);
+    if (!this.tableColumns("official_stat_pools").has("type_fingerprint")) {
+      // Index entry of the channel the current-version row was fetched for; lets
+      // an unchanged channel reuse its stored pools (see gachaStatSync.ts).
+      // Cluster processes open the archive independently; another one may have
+      // added the column between the check and this statement.
+      try {
+        this.db.exec("ALTER TABLE official_stat_pools ADD COLUMN type_fingerprint TEXT");
+      } catch (error) {
+        if (!/duplicate column name/i.test(String((error as Error)?.message))) throw error;
+      }
+    }
     if (!this.tableColumns("signal_log_sessions").has("view")) {
       this.db.exec("ALTER TABLE signal_log_sessions ADD COLUMN view TEXT NOT NULL DEFAULT 'overview'");
     }
@@ -349,8 +368,6 @@ export class GachaArchiveStore {
       this.db.exec("UPDATE gacha_records SET source_rank = CASE source WHEN 'official' THEN 3 WHEN 'manual' THEN 2 ELSE 1 END");
     }
     this.db.exec(`
-      CREATE INDEX IF NOT EXISTS idx_gacha_records_banner_lookup
-        ON gacha_records(owner_id, uid, channel_category, banner_id, pulled_at DESC, record_id DESC);
       UPDATE gacha_records SET channel_category = CASE
         WHEN UPPER(gacha_type) LIKE '%CHARACTER_RETURN%' OR UPPER(gacha_type) LIKE '%AVATAR_RETURN%' OR gacha_type = '21' THEN 'character_return'
         WHEN UPPER(gacha_type) LIKE '%WEAPON_RETURN%' OR UPPER(gacha_type) LIKE '%W_ENGINE_RETURN%' OR gacha_type = '22' THEN 'weapon_return'
@@ -616,12 +633,15 @@ export class GachaArchiveStore {
       VALUES (?, ?, ?, ?, ?, ?)
     `);
     const transaction = this.db.transaction((items: GachaArchiveRecord[]) => {
+      // One account upsert per account and source in the batch, not per record.
+      const accounts = new Set<string>();
       for (const record of items) {
-        this.upsertAccount({
-          ownerId: record.ownerId,
-          uid: record.uid,
-          source: record.source,
-        });
+        const key = JSON.stringify([record.ownerId, record.uid, record.source]);
+        if (accounts.has(key)) continue;
+        accounts.add(key);
+        this.upsertAccount({ ownerId: record.ownerId, uid: record.uid, source: record.source });
+      }
+      for (const record of items) {
         const existing = select.get(record.ownerId, record.uid, record.recordId) as Record<string, unknown> | undefined;
         if (existing) {
           result.duplicates++;
@@ -833,8 +853,17 @@ export class GachaArchiveStore {
       channel_category: string;
       pulled_at: string;
     }>;
-    const banners = this.listBanners({ ownerId: input.ownerId, uid: input.uid })
-      .filter((banner) => banner.startAt && banner.endAt);
+    // Parse each banner window once, grouped by channel, instead of once per record.
+    const windows = new Map<string, Array<{ bannerId: string; start: number; end: number }>>();
+    for (const banner of this.listBanners({ ownerId: input.ownerId, uid: input.uid })) {
+      if (!banner.startAt || !banner.endAt) continue;
+      const start = Date.parse(banner.startAt);
+      const end = Date.parse(banner.endAt);
+      if (!Number.isFinite(start) || !Number.isFinite(end)) continue;
+      const list = windows.get(banner.channelCategory) ?? [];
+      list.push({ bannerId: banner.bannerId, start, end });
+      windows.set(banner.channelCategory, list);
+    }
     const update = this.db.prepare(`
       UPDATE gacha_records SET banner_id = ?
       WHERE owner_id = ? AND uid = ? AND record_id = ?
@@ -843,14 +872,11 @@ export class GachaArchiveStore {
     const transaction = this.db.transaction(() => {
       let updated = 0;
       for (const record of records) {
+        const candidates = windows.get(record.channel_category);
+        if (!candidates) continue;
         const pulledAt = Date.parse(record.pulled_at);
         if (!Number.isFinite(pulledAt)) continue;
-        const matching = banners.filter((banner) => {
-          if (banner.channelCategory !== record.channel_category) return false;
-          const start = Date.parse(banner.startAt!);
-          const end = Date.parse(banner.endAt!);
-          return Number.isFinite(start) && Number.isFinite(end) && start <= pulledAt && pulledAt < end;
-        });
+        const matching = candidates.filter((banner) => banner.start <= pulledAt && pulledAt < banner.end);
         if (matching.length !== 1) continue;
         updated += update.run(
           matching[0]!.bannerId,
@@ -996,9 +1022,15 @@ export class GachaArchiveStore {
         AND UPPER(rarity) IN ('S', '4', '5')
         AND (is_up IS NULL OR is_up <> 1)
     `).run(input.ownerId, input.uid).changes;
+    // Only limited-channel S pulls with an item id can be classified (the loop
+    // below skips everything else); A/B pulls keep is_up NULL forever, so
+    // filtering them here avoids reading the whole history on every call.
     const rows = this.db.prepare(`
       SELECT * FROM gacha_records
       WHERE owner_id = ? AND uid = ? AND is_up IS NULL
+        AND channel_category IN ('character_up', 'character_return', 'weapon_up', 'weapon_return')
+        AND UPPER(rarity) IN ('S', '4', '5')
+        AND item_id <> ''
     `).all(input.ownerId, input.uid) as Record<string, unknown>[];
     const records = rows.map((row) => this.mapRecord(row));
     const periodsByCategory = new Map<GachaChannelCategory, GachaUpPeriod[]>();
@@ -1116,27 +1148,40 @@ export class GachaArchiveStore {
     version: string,
     pools: GachaStatPool[],
     final: boolean,
+    typeFingerprint: string | null = null,
   ): void {
     this.db.prepare(`
-      INSERT INTO official_stat_pools (owner_id, uid, category, version, final, payload, fetched_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO official_stat_pools (owner_id, uid, category, version, final, payload, fetched_at, type_fingerprint)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(owner_id, uid, category, version) DO UPDATE SET
-        final = excluded.final, payload = excluded.payload, fetched_at = excluded.fetched_at
-    `).run(ownerId, uid, category, version, final ? 1 : 0, JSON.stringify(pools), iso());
+        final = excluded.final, payload = excluded.payload, fetched_at = excluded.fetched_at,
+        type_fingerprint = excluded.type_fingerprint
+    `).run(ownerId, uid, category, version, final ? 1 : 0, JSON.stringify(pools), iso(), typeFingerprint);
   }
 
   listOfficialStatPools(
     ownerId: string,
     uid: string,
-  ): Array<{ category: GachaStatCategory; version: string; final: boolean; pools: GachaStatPool[] }> {
-    const rows = this.db.prepare(`SELECT category, version, final, payload FROM official_stat_pools
+  ): Array<{
+    category: GachaStatCategory;
+    version: string;
+    final: boolean;
+    pools: GachaStatPool[];
+    fetchedAt: string;
+    typeFingerprint: string | null;
+  }> {
+    const rows = this.db.prepare(`SELECT category, version, final, payload, fetched_at, type_fingerprint FROM official_stat_pools
       WHERE owner_id = ? AND uid = ? ORDER BY category, version`)
-      .all(ownerId, uid) as Array<{ category: string; version: string; final: number; payload: string }>;
+      .all(ownerId, uid) as Array<{
+        category: string; version: string; final: number; payload: string; fetched_at: string; type_fingerprint: string | null;
+      }>;
     return rows.map((row) => ({
       category: row.category as GachaStatCategory,
       version: row.version,
       final: row.final === 1,
       pools: JSON.parse(row.payload) as GachaStatPool[],
+      fetchedAt: String(row.fetched_at),
+      typeFingerprint: row.type_fingerprint ?? null,
     }));
   }
 

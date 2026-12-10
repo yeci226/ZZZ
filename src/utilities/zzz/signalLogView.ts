@@ -220,6 +220,10 @@ export async function createSignalLogSession(input: {
     bannerPage: 0, page: 0, view: "home", stale: false,
   };
   if (input.source === "official" && input.zzz) {
+    // The statistics API is a separate host with its own client and its own
+    // request spacing, and it does not read the record archive, so it runs
+    // alongside the record sync instead of after it. It never rejects.
+    const stats = refreshOfficialStats({ zzz: input.zzz, ownerId: input.ownerId, uid, archive });
     try {
       const weeklySetting = input.interaction.user.id === input.ownerId
         ? await client.db.get<boolean>(`${input.ownerId}.gachaWeeklyArchive`)
@@ -234,10 +238,11 @@ export async function createSignalLogSession(input: {
     } catch {
       session.stale = true;
       if (!getGachaArchiveStore().countRecords({ ownerId: input.ownerId, uid })) {
+        await stats;
         throw new Error(actionCopy.syncUnavailable);
       }
     }
-    if (await refreshOfficialStats({ zzz: input.zzz, ownerId: input.ownerId, uid, archive }) === "failed") {
+    if (await stats === "failed") {
       session.stale = true;
     }
     try { session.details = await requestZzzRecordApi(input.zzz, "cur_gacha_detail"); } catch { session.stale = true; }
