@@ -35,7 +35,8 @@ export default async function autoRedeem(discover = true) {
     const logger = new Logger("自動兌換");
     const accounts = (owner: string) => getLegacyAccounts(db as any, owner);
     engine = new RedeemEngine({
-      db, codes: getRedeemCodes, accounts,
+      // Discovery keeps fetching the source itself; the shared warm copy is for interactive commands.
+      db, codes: () => getRedeemCodes({ fresh: true }), accounts,
       log: message => logger.info(message),
       authRecovered: async uid => {
         const state = await getRedeemCookieState(db, uid);

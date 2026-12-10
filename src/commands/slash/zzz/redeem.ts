@@ -15,6 +15,7 @@ import {
 import {
   failedReply,
   getRedeemCodes,
+  peekRedeemCodes,
   getRandomColor,
   getUserUid,
   getUserCookie,
@@ -23,8 +24,9 @@ import {
 import Logger from "../../../utilities/core/logger.js";
 import { QuickDB } from "quick.db";
 import { getLegacyAccountAtIndex } from "../../../utilities/accountStore.js";
-import { blockExpiredAccount } from "../../../utilities/accountAccess.js";
+import { blockExpiredAccount, inspectAccountAccess } from "../../../utilities/accountAccess.js";
 import { resolveZzzRegion } from "../../../utilities/zzz/region.js";
+import { accountPacer, REDEEM_COOLDOWN_MS } from "../../../utilities/zzz/redeemPacing.js";
 
 export async function redeemCodeDirect(
   uid: string,
@@ -271,11 +273,19 @@ export default {
     db: QuickDB,
   ) {
     const subcommand = interaction.options.getSubcommand();
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    // The list answers in one call when the code list is cached; everything else
+    // acknowledges now, but local and remote work may run while the ack is in flight.
+    // Every interaction call below awaits `ack` first.
+    const ack: Promise<unknown> = subcommand == "list"
+      ? Promise.resolve()
+      : Promise.resolve(interaction.deferReply({ flags: MessageFlags.Ephemeral }));
+    ack.catch(() => {});
+    try {
     const hintLocale = (await getCardLocale(interaction.user.id)) || interaction.locale;
     const hint = commandTipContent(interaction, "codes", hintLocale);
 
     if (!["list", "redeem", "redeemall"].includes(subcommand)) {
+      await ack;
       return interaction.editReply({ content: automationText(hintLocale, "hintRedeem") });
     }
 
@@ -286,11 +296,20 @@ export default {
       if (isNaN(accountIndex)) {
         return failedReply(interaction, 'Invalid account index.');
       }
-      const codes = await getRedeemCodes();
+      let codes = await peekRedeemCodes();
+      let deferred = false;
+      if (!codes) {
+        // Cold cache: fetch the source while the acknowledgement is in flight.
+        const fetching = getRedeemCodes();
+        fetching.catch(() => {});
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+        deferred = true;
+        codes = await fetching;
+      }
       const uid = await getUserUid(interaction.user.id, accountIndex);
       const userRedeemedCodes = await recordedRedeemCodes(db, String(uid));
 
-      interaction.editReply({
+      const listReply = {
         content: hint,
         embeds: [
           new EmbedBuilder()
@@ -307,22 +326,27 @@ export default {
                 .join("\n")}`,
             ),
         ],
-      });
+      };
+      if (deferred) await interaction.editReply(listReply);
+      else await interaction.reply({ ...listReply, flags: MessageFlags.Ephemeral });
     } else if (subcommand == "redeemall") {
       const accountIndex = parseInt(
         interaction.options.getString("account") || "0",
       );
       if (isNaN(accountIndex)) {
+        await ack;
         return failedReply(interaction, 'Invalid account index.');
       }
       const targetUser =
         interaction.options.getUser("user") || interaction.user;
       if (targetUser && targetUser.id !== interaction.user.id && !interaction.memberPermissions?.has('Administrator')) {
+        await ack;
         return failedReply(interaction, 'You can only perform this action for yourself.');
       }
       const redeemAllAccount = await getLegacyAccountAtIndex(db as any, targetUser.id, accountIndex);
       const redeemAllCookie = redeemAllAccount?.cookie;
       if (!redeemAllCookie) {
+        await ack;
         return failedReply(interaction, tr("error_NoAccount"), tr("error_NoAccountDesc"));
       }
       const uid = await getUserUid(targetUser.id, accountIndex);
@@ -333,6 +357,7 @@ export default {
       const noRedeemedCodes = codes.filter(
         (code: any) => !userRedeemedCodes.includes(code.code),
       );
+      await ack;
 
       if (!noRedeemedCodes || noRedeemedCodes.length === 0) {
         return interaction.editReply({
@@ -348,15 +373,20 @@ export default {
       // No authentication is needed when every code is already recorded.
       if (await blockExpiredAccount(interaction, db, { ownerId: targetUser.id, accountIndex, account: redeemAllAccount, scope: "redeem" })) return;
 
+      // One window per game account, shared with auto-redeem and other clusters.
+      const pacer = accountPacer(db, String(uid || ""));
+      let progress: Promise<unknown> = Promise.resolve();
       for (let i = 0; i < noRedeemedCodes.length; i++) {
         const code = noRedeemedCodes[i];
+        // The progress edit runs during the cooldown wait; edits stay in order.
+        await progress;
+        progress = Promise.resolve(interaction.editReply({
+          content: "",
+          embeds: [createProgressEmbed(noRedeemedCodes, i, tr)],
+        })).catch(() => {});
         try {
-          await interaction.editReply({
-            content: "",
-            embeds: [createProgressEmbed(noRedeemedCodes, i, tr)],
-          });
-
-          const res = await redeemCodeDirect(uid || "", redeemAllCookie, code.code, redeemAllAccount?.region);
+          // Only the final reply after any cooldown retries is recorded and shown.
+          const res = await pacer.run(() => redeemCodeDirect(uid || "", redeemAllCookie, code.code, redeemAllAccount?.region));
           recordManualRedeem(db, String(uid), code.code, res);
           const result = await handleRedeemResult(
             code.code,
@@ -366,27 +396,29 @@ export default {
           );
           code.status = result.status;
           code.message = result.message;
-
-          await new Promise((resolve) => setTimeout(resolve, 3000));
         } catch (e: any) {
           code.status = "failed";
           code.message = safeRedeemMessage(e.message);
         }
       }
+      await progress;
 
 
-      // Update cookie after successful redeemall (mirrors redeem subcommand behavior)
-      try {
-        const cookieStr = await getUserCookie(targetUser.id, accountIndex) ?? "";
-        await updateCookie(targetUser.id, accountIndex, cookieStr, "redeem");
-        new Logger("Redeem").info(
-          `使用者 ${targetUser.id} 的帳號 #${accountIndex} 成功兌換全部禮包碼並更新 Cookie`,
-        );
-      } catch (e: any) {
-        new Logger("Redeem").error(
-          `使用者 ${targetUser.id} 的帳號 #${accountIndex} 更新 Cookie 失敗: ${e.message}`,
-        );
-      }
+      // Update cookie after successful redeemall (mirrors redeem subcommand behavior).
+      // The result card does not depend on it, so it runs beside the card upload.
+      void (async () => {
+        try {
+          const cookieStr = await getUserCookie(targetUser.id, accountIndex) ?? "";
+          await updateCookie(targetUser.id, accountIndex, cookieStr, "redeem");
+          new Logger("Redeem").info(
+            `使用者 ${targetUser.id} 的帳號 #${accountIndex} 成功兌換全部禮包碼並更新 Cookie`,
+          );
+        } catch (e: any) {
+          new Logger("Redeem").error(
+            `使用者 ${targetUser.id} 的帳號 #${accountIndex} 更新 Cookie 失敗: ${e.message}`,
+          );
+        }
+      })();
 
       // 最終結果顯示
       const results = {
@@ -446,6 +478,7 @@ export default {
         targetUser.id !== interaction.user.id &&
         !interaction.memberPermissions?.has("Administrator")
       ) {
+        await ack;
         return failedReply(
           interaction,
           "You can only perform this action for yourself.",
@@ -457,12 +490,17 @@ export default {
       );
 
       if (isNaN(accountIndex)) {
+        await ack;
         return failedReply(interaction, "Invalid account index.");
       }
+
+      // Only the reward details of the card come from the public list; fetch it alongside.
+      const availableCodes: Promise<any[]> = getRedeemCodes().catch(() => []);
 
       const uid = await getUserUid(targetUser.id, accountIndex);
 
       if (!uid) {
+        await ack;
         return failedReply(interaction, tr("error_NoAccount"), tr("error_NoAccountDesc"));
       }
 
@@ -472,34 +510,29 @@ export default {
         accountIndex,
       );
 
-      if (await blockExpiredAccount(interaction, db, { ownerId: targetUser.id, accountIndex, account: userAccount, scope: "redeem" })) return;
+      const accessOptions = { ownerId: targetUser.id, accountIndex, account: userAccount, scope: "redeem" as const };
+      // Same stored evidence blockExpiredAccount reads; it only answers after the ack.
+      if ((await inspectAccountAccess(db as any, accessOptions)).status === "expired") {
+        await ack;
+        if (await blockExpiredAccount(interaction, db, accessOptions)) return;
+      }
 
       if (!userAccount?.cookie) {
+        await ack;
         return failedReply(interaction, tr("error_NoAccount"), tr("error_NoAccountDesc"));
       }
 
       let userRedeemedCodes: string[] =
         await recordedRedeemCodes(db, String(uid));
 
-      let matchedCode: any;
-
       try {
-        const availableCodes: any[] = await getRedeemCodes();
-        matchedCode = availableCodes.find(
-          (item: any) => item.code === code,
-        );
-      } catch {}
-
-      const rewardIcon =
-        getFirstRedeemRewardIcon(matchedCode);
-
-      try {
-        const res = await redeemCodeDirect(
+        // Waits out this account's cooldown window (shared with auto-redeem) and retries -2016.
+        const res = await accountPacer(db, String(uid)).run(() => redeemCodeDirect(
           uid,
           userAccount.cookie,
           code,
           userAccount.region,
-        );
+        ));
 
         recordManualRedeem(db, String(uid), code, res);
       const result = await handleRedeemResult(
@@ -509,8 +542,8 @@ export default {
           tr,
         );
 
-        // 成功時保留原本 Cookie 更新行為
-        if (result.status === "success") {
+        // 成功時保留原本 Cookie 更新行為（不影響結果卡，與上傳同時進行）
+        if (result.status === "success") void (async () => {
           try {
             const refreshedAccount =
               await getLegacyAccountAtIndex(
@@ -536,8 +569,14 @@ export default {
               `使用者 ${targetUser.id} 的帳號 #${accountIndex} 更新 Cookie 失敗: ${e.message}`,
             );
           }
-        }
+        })();
 
+        const matchedCode = (await availableCodes).find(
+          (item: any) => item.code === code,
+        );
+        const rewardIcon =
+          getFirstRedeemRewardIcon(matchedCode);
+        await ack;
         await editManualRedeemCard(interaction, {
           uid: String(uid),
           nickname:
@@ -560,6 +599,7 @@ export default {
           ],
         });
       } catch (e: any) {
+        await ack;
         await editManualRedeemCard(interaction, {
           uid: String(uid),
           nickname:
@@ -577,6 +617,10 @@ export default {
           ],
         });
       }
+    }
+    } finally {
+      // An error thrown before the ack settled reaches the router's error reply only after it.
+      await ack.catch(() => {});
     }
   },
 };
@@ -620,6 +664,16 @@ export async function handleRedeemResult(
   return { status, message };
 }
 
+/**
+ * Shown when code `index` starts: every code after the first waits one cooldown
+ * window (the current one included, unless it is the first), plus about a second
+ * for the last exchange and the result card.
+ */
+export function redeemAllSecondsLeft(total: number, index: number): number {
+  const windows = total - index - (index === 0 ? 1 : 0);
+  return Math.ceil((windows * REDEEM_COOLDOWN_MS + 1000) / 1000);
+}
+
 function createProgressEmbed(codes: any[], currentIndex: number, tr: any) {
   const processedResults = codes
     .slice(0, currentIndex)
@@ -642,7 +696,7 @@ function createProgressEmbed(codes: any[], currentIndex: number, tr: any) {
     .setDescription(
       tr("redeem_ProcessingDesc", {
         noRedeemedCodes: codes.length - currentIndex,
-        seconds: (codes.length - currentIndex) * 3,
+        seconds: redeemAllSecondsLeft(codes.length, currentIndex),
       }) +
         "\n\n" +
         (processedResults
