@@ -109,37 +109,41 @@ export function buildSignalLogModel(input: {
   unclassifiedLabel: string;
 }): {
   model: SignalLogModel;
-  summaries: Record<GachaStatCategory, GachaSummary>;
+  /** Archive summaries of the channels built from archived pulls (all of them without official statistics). */
+  summaries: Partial<Record<GachaStatCategory, GachaSummary>>;
   officialFetchedAt: string | null;
 } {
   const { archive, ownerId, uid } = input;
-  const summaries = {} as Record<GachaStatCategory, GachaSummary>;
-  const archived = {} as SignalLogModel["channels"];
-  for (const category of GACHA_CATEGORY_ORDER as GachaStatCategory[]) {
+  const summaries: Partial<Record<GachaStatCategory, GachaSummary>> = {};
+  const archivedChannel = (category: GachaStatCategory) => {
     const timeline = archive.listTimeline({ ownerId, uid, channelCategory: category });
     const live = readLiveGachaState(input.details, category);
     const summary = analyzeGachaRecords({
       records: timeline, category, livePity: live.pity, liveGuaranteed: live.guaranteed,
     });
     summaries[category] = summary;
-    archived[category] = channelFromArchive({
+    return channelFromArchive({
       category, summary,
       pityEstimated: live.pity === null && summary.currentPity !== null,
       banners: archive.listBanners({ ownerId, uid, channelCategory: category }),
       unclassifiedLabel: input.unclassifiedLabel,
     });
-  }
+  };
 
   const stored = archive.getOfficialStatIndex(ownerId, uid);
   if (!stored) {
+    const archived = {} as SignalLogModel["channels"];
+    for (const category of GACHA_CATEGORY_ORDER as GachaStatCategory[]) archived[category] = archivedChannel(category);
     return { model: { channels: archived, tickets: ticketsFromDetails(input.details) }, summaries, officialFetchedAt: null };
   }
+  // Archived pulls only replace channels whose official statistics are incomplete.
   const { model, incomplete } = modelFromOfficialStats(stored.index, archive.listOfficialStatPools(ownerId, uid));
   for (const category of incomplete) {
+    const archived = archivedChannel(category);
     console.warn(
-      `[signal-log] official statistics incomplete for ${category}: official S ${model.channels[category].sCount}, archive S ${archived[category].sCount}; using archive`,
+      `[signal-log] official statistics incomplete for ${category}: official S ${model.channels[category].sCount}, archive S ${archived.sCount}; using archive`,
     );
-    model.channels[category] = archived[category];
+    model.channels[category] = archived;
   }
   return { model, summaries, officialFetchedAt: stored.fetchedAt };
 }

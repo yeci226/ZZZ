@@ -111,7 +111,7 @@ describe("building the model", () => {
     seedArchivedPulls(store, "standard", 60);
     const { model, summaries } = build();
     expect(model.channels.standard).toMatchObject({ total: 60, hasRecords: true });
-    expect(summaries.standard.total).toBe(60);
+    expect(summaries.standard!.total).toBe(60);
     expect(model.tickets).toBeNull();
   });
 });
