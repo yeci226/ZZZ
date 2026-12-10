@@ -45,3 +45,11 @@ test("a failed request still falls back to the last saved list", async () => {
   mockGet.mockRejectedValue(new Error("down"));
   expect(await getRedeemCodes()).toEqual([{ code: "OLD", rewards: undefined, rewardIcons: undefined }]);
 });
+
+test("auto-redeem discovery (fresh) asks the source even when a shared copy is warm", async () => {
+  const { getRedeemCodes } = load();
+  await mockDb.set(KEY, { data: [{ code: "WARM" }], timestamp: Date.now() - 60_000 });
+  mockGet.mockResolvedValue({ data: { codes: [{ code: "NEW" }] } });
+  expect((await getRedeemCodes({ fresh: true })).map((c: any) => c.code)).toEqual(["NEW"]);
+  expect(mockGet).toHaveBeenCalledTimes(1);
+});

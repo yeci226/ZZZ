@@ -184,9 +184,10 @@ function startRedeemCodesWarmer() {
   _redeemCodesWarmer.unref?.();
 }
 
-export async function getRedeemCodes() {
+/** `fresh` always asks the source (auto-redeem discovery); the fallback on failure is the same. */
+export async function getRedeemCodes(options: { fresh?: boolean } = {}) {
   startRedeemCodesWarmer();
-  const cached = await peekRedeemCodes();
+  const cached = options.fresh ? null : await peekRedeemCodes();
   if (cached) return cached;
 
   const saved = _redeemCodesCache || await client.db.get(REDEEM_CODES_KEY);
