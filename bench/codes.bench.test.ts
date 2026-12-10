@@ -9,7 +9,8 @@
  *   seria code list 400 ms                          - curl from the Mac, 3 samples 391-408 ms
  *   HoYoverse redeem exchange 300 ms                - DB spacing 3.45-3.6 s = edit + exchange + 3000 ms
  *   HoYoverse cookie refresh 120 ms                 - log/DB gaps 85-145 ms
- * The 3000 ms redeem-all gap is real time in both versions.
+ * Waits (main's 3000 ms gap, the branch's 5.5 s cooldown window) are real time.
+ * HoYoverse's cooldown is simulated by the rule measured on production rows (see `sim`).
  */
 import { execSync } from "node:child_process";
 import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
@@ -32,7 +33,19 @@ jest.mock("../src/utilities/core/config.js", () => ({ loadConfig: () => ({}), ge
 jest.mock("../src/utilities/core/logger.js", () => ({ __esModule: true, default: class { info() {} error() {} warn() {} success() {} } }));
 // RedeemStore needs the real SQLite driver; its per-UID lookups are index hits (~0 ms on the Mac).
 jest.mock("../src/utilities/core/redeemEngine.js", () => ({ ...jest.requireActual("../src/utilities/core/redeemEngine.js"),
-  recordedRedeemCodes: async (_db: any, uid: string) => (await mockDb.get<string[]>(`${uid}.redeemedCodes`)) || [], recordManualRedeem: () => {} }));
+  recordedRedeemCodes: async (_db: any, uid: string) => (await mockDb.get<string[]>(`${uid}.redeemedCodes`)) || [],
+  recordManualRedeem: (_db: any, uid: string, code: string, reply: any) => {
+    // Same terminal outcomes the real store keeps, so a re-run skips them.
+    if ([0, -2017, -2018].includes(reply?.retcode)) void mockDb.get<string[]>(`${uid}.redeemedCodes`).then(list =>
+      mockDb.set(`${uid}.redeemedCodes`, [...new Set([...(list || []), code.toUpperCase()])]));
+  } }));
+
+/**
+ * HoYoverse cooldown as measured on production rows: a reply less than 5 s after the
+ * account's previous counted reply is -2016 and does not count; otherwise it counts.
+ */
+const sim = { lastCounted: -Infinity, redeemed: new Set<string>(), cooldownReplies: 0 };
+function resetServer() { sim.lastCounted = -Infinity; sim.redeemed = new Set(); sim.cooldownReplies = 0; }
 
 const files = {
   redeem: "src/commands/slash/zzz/redeem.bench-before.ts",
@@ -56,7 +69,16 @@ function load(version: "before" | "after"): { command: any; utilities: any } {
 
 global.fetch = (async (url: any) => {
   const u = String(url);
-  if (u.includes("webExchangeCdkeyRisk")) { await sleep(LAT.exchange); return { json: async () => ({ retcode: 0, message: "OK" }) }; }
+  if (u.includes("webExchangeCdkeyRisk")) {
+    await sleep(LAT.exchange);
+    const code = String(new URL(u).searchParams.get("cdkey")).toUpperCase();
+    const t = performance.now();
+    if (t - sim.lastCounted < 5000) { sim.cooldownReplies++; return { json: async () => ({ retcode: -2016, message: "cooldown" }) }; }
+    sim.lastCounted = t;
+    const retcode = sim.redeemed.has(code) ? -2017 : 0;
+    sim.redeemed.add(code);
+    return { json: async () => ({ retcode, message: retcode ? "already" : "OK" }) };
+  }
   if (u.includes("fetch_cookie_accountinfo")) { await sleep(LAT.cookie); return { ok: true, json: async () => ({ code: 200, data: { cookie_info: { cookie_token: "t2", account_id: "1" } } }) }; }
   throw new Error("unexpected fetch " + u);
 }) as any;
@@ -93,6 +115,7 @@ async function run(version: "before" | "after", subcommand: string, opts: { cach
     await mockDb.set("1300000001", { redeemedCodes: all.slice(opts.codes) });
   }
   seriaCalls = 0;
+  resetServer();
   const i = interaction(subcommand, opts.code);
   const tr = (k: string) => k;
   await command.execute({} as any, i, [], tr, mockDb);
@@ -117,7 +140,37 @@ async function scenario(name: string, subcommand: string, opts: any, n: number) 
     + `  visible ${med(b.visible).toFixed(0)} -> ${med(a.visible).toFixed(0)} ms (${(med(b.visible) / med(a.visible)).toFixed(2)}x)`);
 }
 
-jest.setTimeout(600_000);
+/**
+ * Cooldown scenario: N unredeemed codes, the simulated server above. The user re-runs
+ * redeemall until every code is redeemed (5 s pause between runs, not counted).
+ */
+async function untilAllRedeemed(version: "before" | "after", n: number) {
+  freshDb(version === "after" ? "fresh" : undefined);
+  const { command, utilities } = load(version);
+  if (version === "before") await utilities.getRedeemCodes();
+  const all = CODES.map((c: any) => String(c.code).toUpperCase());
+  await mockDb.set("1300000001", { redeemedCodes: all.slice(n) });
+  resetServer();
+  const runs: number[] = []; let firstFalse = 0;
+  for (let k = 0; k < 6; k++) {
+    if (k) await sleep(5000);
+    const i = interaction("redeemall");
+    await command.execute({} as any, i, [], (key: string) => key, mockDb);
+    runs.push(performance.now() - i.t0);
+    await sleep(200);
+    const missing = all.slice(0, n).filter((c: string) => !sim.redeemed.has(c)).length;
+    if (k === 0) firstFalse = missing;
+    if (!missing) break;
+  }
+  return { first: runs[0], firstFalse, runs: runs.length, total: runs.reduce((a, b) => a + b, 0), cooldownReplies: sim.cooldownReplies };
+}
+async function cooldownScenario(n: number) {
+  const b = await untilAllRedeemed("before", n), a = await untilAllRedeemed("after", n);
+  const f = (r: any) => `first run ${(r.first / 1000).toFixed(1)} s, false failures ${r.firstFalse}/${n}, runs ${r.runs}, all redeemed after ${(r.total / 1000).toFixed(1)} s (-2016 replies ${r.cooldownReplies})`;
+  results.push(`cooldown ${n} code(s)\n  main:   ${f(b)}\n  branch: ${f(a)}`);
+}
+
+jest.setTimeout(900_000);
 // The branch's 60 s cache warmer would refill the "cold" database mid-run; the benchmark measures requests only.
 const realSetInterval = global.setInterval;
 (global as any).setInterval = (fn: any, ms: number, ...rest: any[]) => ms === 60_000 ? { unref() {} } : realSetInterval(fn, ms, ...rest);
@@ -127,8 +180,6 @@ test("codes benchmark", async () => {
   await scenario("list warm", "list", { cache: "warm" }, runs);
   await scenario("redeem success cold", "redeem", { cache: "cold", code: "ZENLESSGIFT" }, runs);
   await scenario("redeem success warm", "redeem", { cache: "warm", code: "ZENLESSGIFT" }, runs);
-  await scenario("redeemall 1 code warm", "redeemall", { cache: "warm", codes: 1 }, 3);
-  await scenario("redeemall 3 codes warm", "redeemall", { cache: "warm", codes: 3 }, 2);
-  await scenario("redeemall 7 codes warm", "redeemall", { cache: "warm", codes: 7 }, 2);
+  for (const n of [1, 3, 7]) await cooldownScenario(n);
   console.log(results.join("\n"));
 });
