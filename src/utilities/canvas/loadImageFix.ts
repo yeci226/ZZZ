@@ -19,13 +19,19 @@ import path from "node:path";
 type LoadImage = ((source: unknown, options?: unknown) => Promise<unknown>) & { readsFilesFirst?: true };
 
 // Resolved from the project root, which the bot already runs in (assets are cwd-relative).
-const requireFromRoot = createRequire(path.join(process.cwd(), "package.json"));
-const canvas = requireFromRoot("@napi-rs/canvas") as { loadImage: LoadImage };
-const original = canvas.loadImage;
+// If it cannot be resolved from there, leave the package alone rather than fail startup.
+const canvas = (() => {
+  try {
+    return createRequire(path.join(process.cwd(), "package.json"))("@napi-rs/canvas") as { loadImage: LoadImage };
+  } catch {
+    return null;
+  }
+})();
+const original = canvas?.loadImage;
 
 const isLocalPath = (source: string) => !/^\s*(https?:|data:)/i.test(source);
 
-if (!original.readsFilesFirst) {
+if (canvas && original && !original.readsFilesFirst) {
   const wrapped: LoadImage = async (source, options) => {
     if ((typeof source === "string" && isLocalPath(source)) || (source instanceof URL && source.protocol === "file:")) {
       // Not a readable file: let the original decide (it treats it as a URL or rejects), as before.
