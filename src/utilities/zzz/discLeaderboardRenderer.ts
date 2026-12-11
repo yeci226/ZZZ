@@ -8,6 +8,7 @@ import { ensureZzzCanvasFonts, getZzzCanvasFont } from "./canvasFonts.js";
 import { drawGradeBadge } from "./discScorePresentation.js";
 import { grade } from "./combat/scoring.js";
 import { discText } from "./discLeaderboardCopy.js";
+import { createDecodedCache, imageBytes } from "../canvas/decodedCache.js";
 
 /** Display data only; rendering never enrolls a player or updates a score. */
 export interface DiscLeaderboardEntry {
@@ -51,14 +52,15 @@ const WIDTH = 1000,
 const INK = "#15151b",
   PAPER = "#f5f0e8",
   MUTED = "#736c74";
-const artCache = new Map<
-  string,
-  { at: number; image: Promise<Image | null> }
->();
+// Up to 100 entries of portrait art used to stay decoded for good; bound them by bytes instead.
+const artCache = createDecodedCache<Image | null>({
+  maxBytes: 32 * 1024 * 1024,
+  idleMs: 20 * 60_000,
+  maxAgeMs: 20 * 60_000,
+  sizeOf: imageBytes,
+});
 function loadArt(source: string): Promise<Image | null> {
-  const cached = artCache.get(source);
-  if (cached && Date.now() - cached.at < 20 * 60_000) return cached.image;
-  const image = (async () => {
+  return artCache.get(source, async () => {
     try {
       if (!source.startsWith("https://")) return await loadImage(source);
       const response = await fetch(source, {
@@ -83,10 +85,7 @@ function loadArt(source: string): Promise<Image | null> {
     } catch {
       return null;
     }
-  })();
-  if (artCache.size >= 100) artCache.delete(artCache.keys().next().value!);
-  artCache.set(source, { at: Date.now(), image });
-  return image;
+  });
 }
 
 function roundBox(
