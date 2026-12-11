@@ -11,6 +11,8 @@
  * `packages/shared` workspace to resolve the import.
  */
 
+import { getRepeatLimiter } from "./repeatLimiter.js";
+
 const LEVEL_COLORS: Record<string, string> = {
   info: "\x1b[36m",
   warn: "\x1b[33m",
@@ -242,6 +244,17 @@ export class Logger {
   }
 
   private write(level: string, args: unknown[]): void {
+    // Repeated warn/error shapes (per-item lines in loops) are capped; the count is summarised.
+    if (
+      (level === "warn" || level === "error") &&
+      !getRepeatLimiter().allow(this.scope, level, args, (text) => this.print(level, [text]))
+    ) {
+      return;
+    }
+    this.print(level, args);
+  }
+
+  private print(level: string, args: unknown[]): void {
     const ts = new Date().toISOString();
     const color = LEVEL_COLORS[level] || "";
     const head = `${color}[${ts}] [${this.scope}] [${level.toUpperCase()}]${RESET}`;

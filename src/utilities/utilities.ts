@@ -921,9 +921,11 @@ export async function getUserGameUid(cookie: string, game_id = 8) {
 }
 
 // Derive a 32-byte key from dedicated ENCRYPTION_KEY for AES-256 encryption of stored credentials
+let warnedMissingEncryptionKey = false;
 function getEncryptionKey(): Buffer {
   const encryptionKey = process.env.ENCRYPTION_KEY || (config as any).TOKEN;
-  if (!process.env.ENCRYPTION_KEY) {
+  if (!process.env.ENCRYPTION_KEY && !warnedMissingEncryptionKey) {
+    warnedMissingEncryptionKey = true;
     console.warn('[SECURITY] ENCRYPTION_KEY not set, falling back to DISCORD_TOKEN. Set a dedicated ENCRYPTION_KEY to avoid data loss on token rotation.');
   }
   return crypto.createHash("sha256").update(encryptionKey).digest();
