@@ -3,6 +3,7 @@ import vm from "node:vm";
 import Logger from "./logger.js";
 import { decodedCacheBytes } from "../canvas/decodedCache.js";
 import { remoteImageCacheBytes } from "../canvas/remoteImage.js";
+import { loadImageFixActive } from "../canvas/loadImageFix.js";
 
 /**
  * Decoded images and canvases live in native memory that V8 does not count.
@@ -57,7 +58,7 @@ interface CacheCounts {
 /** Cache sizes worth seeing next to the memory figures. */
 export function describeCaches(client?: CacheCounts): string {
   const counts = client ? `guilds ${client.guilds.cache.size} · channels ${client.channels.cache.size} · ` : "";
-  return `${counts}decoded images ${mb(decodedCacheBytes() + remoteImageCacheBytes())} MB`;
+  return `${counts}decoded images ${mb(decodedCacheBytes() + remoteImageCacheBytes())} MB · loadImage fix ${loadImageFixActive() ? "on" : "OFF"}`;
 }
 
 export function startMemoryReclaim(client?: CacheCounts, options: MemoryReclaimOptions = {}) {

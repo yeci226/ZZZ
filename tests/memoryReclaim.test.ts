@@ -24,6 +24,6 @@ describe("native memory reclaim", () => {
 
   it("describes the caches for the memory log", () => {
     const text = describeCaches({ guilds: { cache: { size: 3 } }, channels: { cache: { size: 40 } } });
-    expect(text).toMatch(/^guilds 3 · channels 40 · decoded images \d+ MB$/);
+    expect(text).toMatch(/^guilds 3 · channels 40 · decoded images \d+ MB · loadImage fix (on|OFF)$/);
   });
 });

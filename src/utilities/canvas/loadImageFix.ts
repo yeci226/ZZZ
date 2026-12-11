@@ -44,4 +44,5 @@ if (canvas && original && !original.readsFilesFirst) {
   canvas.loadImage = wrapped;
 }
 
-export {};
+/** Whether loadImage in this isolate reads files first (shown in the memory log line). */
+export const loadImageFixActive = (): boolean => !!canvas?.loadImage.readsFilesFirst;
