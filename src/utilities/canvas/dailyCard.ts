@@ -121,6 +121,8 @@ export interface ZZZDailyCardOptions {
   /** Explicit null renders the fallback without loading the bot or calling the network. */
   background?: string | Buffer | null;
   now?: Date;
+  /** "webp" is lossless (quality 100): the same pixels as PNG in a smaller file. */
+  format?: "png" | "webp";
 }
 
 export async function buildZZZDailyCard(
@@ -132,6 +134,15 @@ export async function buildZZZDailyCard(
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext("2d");
   const font = '"ZZZFont", "ZZZFontEn", sans-serif';
+  // Both reward icons download while the wallpaper loads.
+  const iconLoad =
+    payload.rewardName && payload.rewardIcon
+      ? loadImageBuffer(payload.rewardIcon)
+      : null;
+  const tomorrowIconLoad =
+    payload.tomorrowRewardName && payload.tomorrowRewardIcon
+      ? loadImageBuffer(payload.tomorrowRewardIcon)
+      : null;
 
   // ── BACKGROUND: wallpaper or fallback gradient ──
   const wallpaper =
@@ -196,9 +207,7 @@ export async function buildZZZDailyCard(
   );
   clearShadow(ctx);
 
-  const iconBuf = payload.rewardIcon
-    ? await loadImageBuffer(payload.rewardIcon)
-    : null;
+  const iconBuf = await iconLoad;
   if (iconBuf) {
     try {
       const img = await loadImage(iconBuf);
@@ -249,9 +258,7 @@ export async function buildZZZDailyCard(
     clearShadow(ctx);
 
     const tmIconSize = 80;
-    const tmIconBuf = payload.tomorrowRewardIcon
-      ? await loadImageBuffer(payload.tomorrowRewardIcon)
-      : null;
+    const tmIconBuf = await tomorrowIconLoad;
     if (tmIconBuf) {
       try {
         const img = await loadImage(tmIconBuf);
@@ -313,5 +320,8 @@ export async function buildZZZDailyCard(
   const tsW = ctx.measureText(ts).width;
   drawTextWithStroke(ctx, ts, W - 48 - tsW, H - 24, 3);
 
-  return canvas.toBuffer("image/png");
+  // Encode on the libuv pool instead of the event loop; same bytes as toBuffer.
+  return options.format === "webp"
+    ? canvas.encode("webp", 100)
+    : canvas.encode("png");
 }

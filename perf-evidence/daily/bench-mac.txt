@@ -1,0 +1,24 @@
+signed cold before median 1011 ms  min 1007  max 1012  n=6  embed:daily_Signed  [GET info,GET home] icons=0
+    defer>@0 defer<@422 GET info>@424 GET info<@536 GET home>@537 GET home<@647 edit>@649 edit<@1011
+signed cold after  median 784 ms  min 782  max 785  n=6  embed:daily_Signed  [GET info,GET home] icons=0
+    defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 defer<@423 edit>@423 edit<@784
+signed cold jpeg   median 784 ms  min 782  max 785  n=6  embed:daily_Signed  [GET info,GET home] icons=0
+    defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@113 defer<@422 edit>@422 edit<@784
+signed warm before median 1012 ms  min 1008  max 1012  n=6  embed:daily_Signed  [GET info,GET home] icons=0
+    defer>@0 defer<@422 GET info>@423 GET info<@536 GET home>@537 GET home<@648 edit>@650 edit<@1012
+signed warm after  median 783 ms  min 781  max 785  n=6  embed:daily_Signed  [GET info,GET home] icons=0
+    defer>@0 GET info>@1 GET home>@1 GET info<@114 GET home<@115 defer<@421 edit>@421 edit<@781
+signed warm jpeg   median 784 ms  min 783  max 784  n=6  embed:daily_Signed  [GET info,GET home] icons=0
+    defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@421 edit>@421 edit<@784
+claim  cold before median 3316 ms  min 3313  max 3321  n=6  file:1165KB  [GET info,POST sign,GET home] icons=2
+    defer>@0 defer<@419 GET info>@421 GET info<@532 POST sign>@532 POST sign<@733 GET home>@733 GET home<@845 icon>@912 icon<@1084 icon>@1085 icon<@1257 edit>(1165KB)@1428 edit<@3313
+claim  cold after  median 2180 ms  min 2179  max 2182  n=6  file:912KB  [GET info,GET home,POST sign] icons=2
+    defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 icon>@114 icon>@114 icon<@286 icon<@286 defer<@422 POST sign>@422 POST sign<@623 edit>(912KB)@624 edit<@2180
+claim  cold jpeg   median 1257 ms  min 1253  max 1338  n=6  file:205KB  [GET info,GET home,POST sign] icons=2
+    defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 icon>@114 icon>@114 icon<@284 icon<@284 defer<@423 POST sign>@423 POST sign<@625 edit>(205KB)@707 edit<@1338
+claim  warm before median 2942 ms  min 2936  max 2944  n=6  file:1165KB  [GET info,POST sign,GET home] icons=0
+    defer>@0 defer<@422 GET info>@423 GET info<@535 POST sign>@536 POST sign<@739 GET home>@739 GET home<@852 edit>(1165KB)@1056 edit<@2942
+claim  warm after  median 2180 ms  min 2178  max 2183  n=6  file:912KB  [GET info,GET home,POST sign] icons=0
+    defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@113 defer<@421 POST sign>@422 POST sign<@623 edit>(912KB)@625 edit<@2180
+claim  warm jpeg   median 1257 ms  min 1256  max 1258  n=6  file:205KB  [GET info,GET home,POST sign] icons=0
+    defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@422 POST sign>@423 POST sign<@625 edit>(205KB)@627 edit<@1257

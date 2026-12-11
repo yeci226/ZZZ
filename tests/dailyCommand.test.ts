@@ -51,6 +51,12 @@ function interaction(account: string | null = null) {
     editReply: jest.fn(),
   };
 }
+function sentFiles(i: ReturnType<typeof interaction>) {
+  return i.editReply.mock.calls.reduce(
+    (sum: number, [payload]: any[]) => sum + (payload?.files?.length ?? 0),
+    0,
+  );
+}
 async function run(i = interaction()) {
   await daily.execute(
     {} as any,
@@ -97,6 +103,7 @@ it.each([null, "1"])(
     });
     expect(mockCard).toHaveBeenCalledWith(
       expect.objectContaining({ uid: account.uid, nickname: account.nickname }),
+      expect.objectContaining({ format: "webp" }),
     );
     expect(mockRestore).toHaveBeenCalledWith(db, "target", account.uid);
     expect(i.editReply).toHaveBeenCalledTimes(1);
@@ -167,7 +174,7 @@ it("handles an already-signed race without a success card", async () => {
   expect(i.editReply.mock.calls[0][0].embeds[0].data.title).toBe(
     "daily_Signed",
   );
-  expect(mockCard).not.toHaveBeenCalled();
+  expect(sentFiles(i)).toBe(0);
 });
 it.each([-100, -1071, 10035, -1])(
   "does not report API failure %s as success",
@@ -177,7 +184,7 @@ it.each([-100, -1071, 10035, -1])(
     expect(i.editReply.mock.calls[0][0].embeds[0].data.title).toBe(
       "daily_Failed",
     );
-    expect(mockCard).not.toHaveBeenCalled();
+    expect(sentFiles(i)).toBe(0);
     expect(mockRestore).not.toHaveBeenCalled();
     expect(mockMarkInvalid).toHaveBeenCalledTimes(code < -1 ? 1 : 0);
   },
@@ -208,6 +215,7 @@ it("reward failure keeps success, does not invalidate the account or repeat clai
       rewardName: "",
       rewardCount: undefined,
     }),
+    expect.anything(),
   );
   expect(mockMarkInvalid).not.toHaveBeenCalled();
   expect(mockClaim).toHaveBeenCalledTimes(1);
@@ -226,7 +234,77 @@ it("explains a missing game role without invalidating other account features", a
   );
   expect(mockMarkInvalid).not.toHaveBeenCalled();
   expect(mockRestore).not.toHaveBeenCalled();
-  expect(mockCard).not.toHaveBeenCalled();
+  expect(sentFiles(i)).toBe(0);
+});
+
+describe("acknowledgement overlap", () => {
+  function gate() {
+    let open!: () => void;
+    let fail!: (error: Error) => void;
+    const promise = new Promise<void>((resolve, reject) => {
+      open = resolve;
+      fail = reject;
+    });
+    return { promise, open, fail };
+  }
+  const flush = () => new Promise((resolve) => setImmediate(resolve));
+
+  it("reads status and rewards while deferring, and claims only after the defer", async () => {
+    const ack = gate();
+    const i = interaction();
+    i.deferReply.mockImplementation(async function (this: any) {
+      await ack.promise;
+      this.deferred = true;
+    });
+    const done = run(i);
+    await flush();
+    expect(mockInfo).toHaveBeenCalledTimes(1);
+    expect(mockRewards).toHaveBeenCalledTimes(1);
+    expect(mockClaim).not.toHaveBeenCalled();
+    expect(i.editReply).not.toHaveBeenCalled();
+    ack.open();
+    await done;
+    expect(mockClaim).toHaveBeenCalledTimes(1);
+    expect(sentFiles(i)).toBe(1);
+  });
+
+  it("never claims when the defer fails", async () => {
+    const ack = gate();
+    const i = interaction();
+    i.deferReply.mockImplementation(() => ack.promise);
+    const done = run(i);
+    await flush();
+    ack.fail(new Error("Unknown interaction"));
+    await expect(done).rejects.toThrow("Unknown interaction");
+    expect(mockClaim).not.toHaveBeenCalled();
+    expect(i.editReply).not.toHaveBeenCalled();
+  });
+
+  it("answers an already-signed account without waiting for the reward table", async () => {
+    mockInfo.mockResolvedValue({ today: "2026-09-22", is_sign: true, total_sign_day: 3 });
+    mockRewards.mockImplementation(() => new Promise(() => {}));
+    const i = await run();
+    expect(i.editReply.mock.calls[0][0].embeds[0].data.title).toBe("daily_Signed");
+  });
+
+  it("sends the card rendered during the claim when the outcome matches it", async () => {
+    mockCard.mockImplementation(async (payload: any) => Buffer.from(`card:${payload.totalDays}`));
+    const i = await run();
+    expect(mockCard).toHaveBeenCalledTimes(1);
+    expect(i.editReply.mock.calls[0][0].files[0].attachment.toString()).toBe("card:1");
+    expect(i.editReply.mock.calls[0][0].files[0].name).toBe("daily-zzz.webp");
+  });
+
+  it("renders again when the claim outcome differs from the prediction", async () => {
+    mockCard.mockImplementation(async (payload: any) => Buffer.from(`card:${payload.totalDays}`));
+    mockClaim.mockResolvedValue({
+      code: 0,
+      info: { today: "2026-09-22", is_sign: true, total_sign_day: 5 },
+    });
+    const i = await run();
+    expect(mockCard).toHaveBeenCalledTimes(2);
+    expect(i.editReply.mock.calls[0][0].files[0].attachment.toString()).toBe("card:5");
+  });
 });
 
 it("clears the automatic missing-role cooldown after a successful manual check-in", async () => {

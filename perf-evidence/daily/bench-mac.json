@@ -1,0 +1,722 @@
+[
+ {
+  "variant": "before",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 1011,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@422 GET info>@424 GET info<@536 GET home>@537 GET home<@647 edit>@649 edit<@1011"
+ },
+ {
+  "variant": "after",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 784,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 defer<@423 edit>@423 edit<@784"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 784,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@113 defer<@422 edit>@422 edit<@784"
+ },
+ {
+  "variant": "before",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 1011,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@422 GET info>@424 GET info<@536 GET home>@537 GET home<@648 edit>@649 edit<@1011"
+ },
+ {
+  "variant": "after",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 782,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@114 GET home<@115 defer<@422 edit>@422 edit<@782"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 784,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@422 edit>@422 edit<@784"
+ },
+ {
+  "variant": "before",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 1012,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@422 GET info>@423 GET info<@535 GET home>@536 GET home<@648 edit>@649 edit<@1012"
+ },
+ {
+  "variant": "after",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 785,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@114 defer<@423 edit>@423 edit<@785"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 785,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 defer<@422 edit>@422 edit<@785"
+ },
+ {
+  "variant": "before",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 1007,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@420 GET info>@421 GET info<@532 GET home>@533 GET home<@644 edit>@645 edit<@1007"
+ },
+ {
+  "variant": "after",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 783,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 defer<@422 edit>@422 edit<@783"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 783,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@421 edit>@421 edit<@783"
+ },
+ {
+  "variant": "before",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 1009,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@421 GET info>@422 GET info<@534 GET home>@535 GET home<@645 edit>@646 edit<@1009"
+ },
+ {
+  "variant": "after",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 784,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@422 edit>@422 edit<@784"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 784,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 defer<@422 edit>@422 edit<@784"
+ },
+ {
+  "variant": "before",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 1007,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@421 GET info>@422 GET info<@534 GET home>@534 GET home<@644 edit>@645 edit<@1007"
+ },
+ {
+  "variant": "after",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 782,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 defer<@421 edit>@421 edit<@782"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "signed",
+  "state": "cold",
+  "total": 782,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 defer<@420 edit>@420 edit<@782"
+ },
+ {
+  "variant": "before",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 1012,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@422 GET info>@423 GET info<@536 GET home>@537 GET home<@648 edit>@650 edit<@1012"
+ },
+ {
+  "variant": "after",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 781,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@114 GET home<@115 defer<@421 edit>@421 edit<@781"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 784,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@421 edit>@421 edit<@784"
+ },
+ {
+  "variant": "before",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 1010,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@422 GET info>@424 GET info<@536 GET home>@537 GET home<@647 edit>@648 edit<@1010"
+ },
+ {
+  "variant": "after",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 783,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@115 defer<@422 edit>@422 edit<@783"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 783,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@422 edit>@422 edit<@783"
+ },
+ {
+  "variant": "before",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 1012,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@422 GET info>@424 GET info<@536 GET home>@537 GET home<@648 edit>@650 edit<@1012"
+ },
+ {
+  "variant": "after",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 783,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@422 edit>@422 edit<@783"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 784,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@422 edit>@422 edit<@784"
+ },
+ {
+  "variant": "before",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 1008,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@422 GET info>@424 GET info<@534 GET home>@536 GET home<@646 edit>@647 edit<@1008"
+ },
+ {
+  "variant": "after",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 785,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@422 edit>@423 edit<@785"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 783,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@420 edit>@420 edit<@783"
+ },
+ {
+  "variant": "before",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 1012,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@422 GET info>@423 GET info<@535 GET home>@536 GET home<@648 edit>@650 edit<@1012"
+ },
+ {
+  "variant": "after",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 783,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 defer<@421 edit>@421 edit<@783"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 784,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 defer<@422 edit>@422 edit<@784"
+ },
+ {
+  "variant": "before",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 1012,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@423 GET info>@424 GET info<@537 GET home>@538 GET home<@650 edit>@651 edit<@1012"
+ },
+ {
+  "variant": "after",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 783,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@421 edit>@421 edit<@783"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "signed",
+  "state": "warm",
+  "total": 784,
+  "reply": "embed:daily_Signed",
+  "hoyolab": "GET info,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@422 edit>@422 edit<@784"
+ },
+ {
+  "variant": "before",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 3313,
+  "reply": "file:1165KB",
+  "hoyolab": "GET info,POST sign,GET home",
+  "iconRequests": 2,
+  "events": "defer>@0 defer<@419 GET info>@421 GET info<@532 POST sign>@532 POST sign<@733 GET home>@733 GET home<@845 icon>@912 icon<@1084 icon>@1085 icon<@1257 edit>(1165KB)@1428 edit<@3313"
+ },
+ {
+  "variant": "after",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 2180,
+  "reply": "file:912KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 2,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 icon>@114 icon>@114 icon<@286 icon<@286 defer<@422 POST sign>@422 POST sign<@623 edit>(912KB)@624 edit<@2180"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 1338,
+  "reply": "file:205KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 2,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 icon>@114 icon>@114 icon<@284 icon<@284 defer<@423 POST sign>@423 POST sign<@625 edit>(205KB)@707 edit<@1338"
+ },
+ {
+  "variant": "before",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 3316,
+  "reply": "file:1165KB",
+  "hoyolab": "GET info,POST sign,GET home",
+  "iconRequests": 2,
+  "events": "defer>@0 defer<@422 GET info>@423 GET info<@534 POST sign>@534 POST sign<@737 GET home>@737 GET home<@850 icon>@916 icon<@1088 icon>@1089 icon<@1259 edit>(1165KB)@1430 edit<@3316"
+ },
+ {
+  "variant": "after",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 2180,
+  "reply": "file:912KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 2,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 icon>@114 icon>@114 icon<@286 icon<@286 defer<@422 POST sign>@422 POST sign<@625 edit>(912KB)@626 edit<@2180"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 1253,
+  "reply": "file:205KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 2,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 icon>@115 icon>@115 icon<@287 icon<@287 defer<@422 POST sign>@423 POST sign<@623 edit>(205KB)@624 edit<@1253"
+ },
+ {
+  "variant": "before",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 3321,
+  "reply": "file:1165KB",
+  "hoyolab": "GET info,POST sign,GET home",
+  "iconRequests": 2,
+  "events": "defer>@0 defer<@422 GET info>@423 GET info<@534 POST sign>@535 POST sign<@738 GET home>@739 GET home<@851 icon>@920 icon<@1091 icon>@1092 icon<@1264 edit>(1165KB)@1435 edit<@3321"
+ },
+ {
+  "variant": "after",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 2180,
+  "reply": "file:912KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 2,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@112 icon>@113 icon>@113 icon<@285 icon<@285 defer<@422 POST sign>@422 POST sign<@624 edit>(912KB)@625 edit<@2180"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 1257,
+  "reply": "file:205KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 2,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@112 icon>@113 icon>@113 icon<@284 icon<@284 defer<@422 POST sign>@423 POST sign<@625 edit>(205KB)@626 edit<@1257"
+ },
+ {
+  "variant": "before",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 3320,
+  "reply": "file:1165KB",
+  "hoyolab": "GET info,POST sign,GET home",
+  "iconRequests": 2,
+  "events": "defer>@0 defer<@422 GET info>@423 GET info<@535 POST sign>@536 POST sign<@738 GET home>@739 GET home<@851 icon>@916 icon<@1088 icon>@1089 icon<@1261 edit>(1165KB)@1433 edit<@3319"
+ },
+ {
+  "variant": "after",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 2182,
+  "reply": "file:912KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 2,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 icon>@115 icon>@115 icon<@287 icon<@287 defer<@422 POST sign>@422 POST sign<@624 edit>(912KB)@626 edit<@2182"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 1255,
+  "reply": "file:205KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 2,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 icon>@114 icon>@114 icon<@287 icon<@287 defer<@421 POST sign>@422 POST sign<@624 edit>(205KB)@626 edit<@1255"
+ },
+ {
+  "variant": "before",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 3316,
+  "reply": "file:1165KB",
+  "hoyolab": "GET info,POST sign,GET home",
+  "iconRequests": 2,
+  "events": "defer>@0 defer<@422 GET info>@423 GET info<@536 POST sign>@536 POST sign<@738 GET home>@739 GET home<@848 icon>@915 icon<@1088 icon>@1089 icon<@1261 edit>(1165KB)@1432 edit<@3316"
+ },
+ {
+  "variant": "after",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 2179,
+  "reply": "file:912KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 2,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 icon>@113 icon>@113 icon<@286 icon<@286 defer<@422 POST sign>@422 POST sign<@624 edit>(912KB)@625 edit<@2179"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 1256,
+  "reply": "file:205KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 2,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@112 icon>@113 icon>@113 icon<@285 icon<@285 defer<@421 POST sign>@422 POST sign<@624 edit>(205KB)@626 edit<@1256"
+ },
+ {
+  "variant": "before",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 3314,
+  "reply": "file:1165KB",
+  "hoyolab": "GET info,POST sign,GET home",
+  "iconRequests": 2,
+  "events": "defer>@0 defer<@422 GET info>@423 GET info<@535 POST sign>@535 POST sign<@737 GET home>@738 GET home<@848 icon>@912 icon<@1084 icon>@1085 icon<@1257 edit>(1165KB)@1429 edit<@3314"
+ },
+ {
+  "variant": "after",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 2181,
+  "reply": "file:912KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 2,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 icon>@114 icon>@114 icon<@285 icon<@285 defer<@422 POST sign>@422 POST sign<@624 edit>(912KB)@626 edit<@2181"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "claim",
+  "state": "cold",
+  "total": 1315,
+  "reply": "file:205KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 2,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 icon>@113 icon>@113 icon<@286 icon<@286 defer<@422 POST sign>@423 POST sign<@623 edit>(205KB)@685 edit<@1315"
+ },
+ {
+  "variant": "before",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 2942,
+  "reply": "file:1165KB",
+  "hoyolab": "GET info,POST sign,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@422 GET info>@423 GET info<@535 POST sign>@536 POST sign<@739 GET home>@739 GET home<@852 edit>(1165KB)@1056 edit<@2942"
+ },
+ {
+  "variant": "after",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 2180,
+  "reply": "file:912KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@113 defer<@421 POST sign>@422 POST sign<@623 edit>(912KB)@625 edit<@2180"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 1257,
+  "reply": "file:205KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@422 POST sign>@423 POST sign<@625 edit>(205KB)@627 edit<@1257"
+ },
+ {
+  "variant": "before",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 2936,
+  "reply": "file:1165KB",
+  "hoyolab": "GET info,POST sign,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@420 GET info>@422 GET info<@533 POST sign>@533 POST sign<@735 GET home>@736 GET home<@847 edit>(1165KB)@1050 edit<@2936"
+ },
+ {
+  "variant": "after",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 2178,
+  "reply": "file:912KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 defer<@422 POST sign>@422 POST sign<@623 edit>(912KB)@625 edit<@2178"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 1258,
+  "reply": "file:205KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@422 POST sign>@423 POST sign<@626 edit>(205KB)@628 edit<@1258"
+ },
+ {
+  "variant": "before",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 2944,
+  "reply": "file:1165KB",
+  "hoyolab": "GET info,POST sign,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@422 GET info>@423 GET info<@535 POST sign>@536 POST sign<@738 GET home>@739 GET home<@851 edit>(1165KB)@1058 edit<@2944"
+ },
+ {
+  "variant": "after",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 2179,
+  "reply": "file:912KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@113 defer<@422 POST sign>@423 POST sign<@624 edit>(912KB)@626 edit<@2179"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 1256,
+  "reply": "file:205KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@421 POST sign>@422 POST sign<@624 edit>(205KB)@626 edit<@1256"
+ },
+ {
+  "variant": "before",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 2942,
+  "reply": "file:1165KB",
+  "hoyolab": "GET info,POST sign,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@421 GET info>@422 GET info<@534 POST sign>@536 POST sign<@738 GET home>@739 GET home<@851 edit>(1165KB)@1056 edit<@2942"
+ },
+ {
+  "variant": "after",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 2183,
+  "reply": "file:912KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@114 defer<@423 POST sign>@423 POST sign<@625 edit>(912KB)@627 edit<@2183"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 1256,
+  "reply": "file:205KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 defer<@422 POST sign>@422 POST sign<@625 edit>(205KB)@627 edit<@1256"
+ },
+ {
+  "variant": "before",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 2938,
+  "reply": "file:1165KB",
+  "hoyolab": "GET info,POST sign,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@421 GET info>@423 GET info<@535 POST sign>@536 POST sign<@738 GET home>@739 GET home<@851 edit>(1165KB)@1053 edit<@2938"
+ },
+ {
+  "variant": "after",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 2182,
+  "reply": "file:912KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@113 defer<@422 POST sign>@422 POST sign<@624 edit>(912KB)@627 edit<@2182"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 1257,
+  "reply": "file:205KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@112 GET home<@112 defer<@422 POST sign>@423 POST sign<@624 edit>(205KB)@627 edit<@1257"
+ },
+ {
+  "variant": "before",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 2939,
+  "reply": "file:1165KB",
+  "hoyolab": "GET info,POST sign,GET home",
+  "iconRequests": 0,
+  "events": "defer>@0 defer<@422 GET info>@423 GET info<@535 POST sign>@536 POST sign<@738 GET home>@739 GET home<@851 edit>(1165KB)@1054 edit<@2939"
+ },
+ {
+  "variant": "after",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 2180,
+  "reply": "file:912KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@113 GET home<@113 defer<@422 POST sign>@422 POST sign<@623 edit>(912KB)@625 edit<@2180"
+ },
+ {
+  "variant": "jpeg",
+  "scenario": "claim",
+  "state": "warm",
+  "total": 1257,
+  "reply": "file:205KB",
+  "hoyolab": "GET info,GET home,POST sign",
+  "iconRequests": 0,
+  "events": "defer>@0 GET info>@1 GET home>@1 GET info<@111 GET home<@112 defer<@423 POST sign>@424 POST sign<@625 edit>(205KB)@627 edit<@1257"
+ }
+]

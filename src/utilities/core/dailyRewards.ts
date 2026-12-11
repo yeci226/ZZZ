@@ -115,12 +115,39 @@ async function confirmDailySignIn(
   return null;
 }
 
+export interface DailySignInOptions {
+  /**
+   * Read the reward table alongside the first status read, on the same client. The SDK's
+   * claim() reads the table again after its POST; the client's 60 s cache then answers it.
+   */
+  prefetchRewards?: boolean;
+  /** The caller shows no reward table when today turns out to be signed already. */
+  skipRewardsWhenSigned?: boolean;
+  /** Runs after the status read shows today unsigned and before the POST; a throw aborts the claim. */
+  beforeClaim?: (
+    before: DailyInfo,
+    rewards: Promise<DailyRewards | null>,
+  ) => Promise<void> | void;
+}
+
 /** Claim once; failures in the SDK's follow-up reads must not cause another POST. */
-export async function resolveDailySignIn(daily: DailyClient) {
-  const before = await bounded(daily.info());
+export async function resolveDailySignIn(
+  daily: DailyClient,
+  options: DailySignInOptions = {},
+) {
+  const status0 = bounded(daily.info());
+  const prefetched = options.prefetchRewards
+    ? bounded(daily.rewards())
+    : undefined;
+  prefetched?.catch(() => {});
+  const before = await status0;
   let info = before;
   let status: "success" | "already_signed" = "already_signed";
   if (!before.is_sign) {
+    await options.beforeClaim?.(
+      before,
+      prefetched ? prefetched.catch(() => null) : Promise.resolve(null),
+    );
     let claim;
     try {
       claim = await bounded(daily.claim());
@@ -172,9 +199,13 @@ export async function resolveDailySignIn(daily: DailyClient) {
   }
   const month = Number(info.today!.slice(5, 7));
   let rewards: DailyRewards = { month, awards: [] };
+  if (status === "already_signed" && options.skipRewardsWhenSigned)
+    return { info, rewards, status, reward: { month } };
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const candidate = await bounded(daily.rewards());
+      const candidate = await (attempt === 0 && prefetched
+        ? prefetched
+        : bounded(daily.rewards()));
       if (dailyAwardAt(info, candidate)) {
         rewards = candidate;
         break;

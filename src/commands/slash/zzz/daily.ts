@@ -2,8 +2,12 @@ import { commandTipContent } from "../../../utilities/core/commandTips.js";
 import {
   resolveDailySignIn,
   dailyAwardAt,
+  normalizeDailyInfo,
+  type DailyInfo,
+  type DailyRewards,
 } from "../../../utilities/core/dailyRewards.js";
 import {
+  AttachmentBuilder,
   ChatInputCommandInteraction,
   SlashCommandBuilder,
   EmbedBuilder,
@@ -11,7 +15,10 @@ import {
   LocalizationMap,
   Client,
 } from "discord.js";
-import { buildZZZDailyCard } from "../../../utilities/canvas/dailyCard.js";
+import {
+  buildZZZDailyCard,
+  type ZZZDailyCardPayload,
+} from "../../../utilities/canvas/dailyCard.js";
 import { getRandomColor, getUserLang } from "../../../utilities/utilities.js";
 import { QuickDB } from "quick.db";
 import {
@@ -30,7 +37,50 @@ import {
 import { getDailyMissingRoleKey } from "../../../utilities/core/dailyAuthState.js";
 import { buildDailySignInPresentation } from "../../../utilities/zzz/dailyPresentation.js";
 import { automationText } from "../../../utilities/settings/automationCopy.js";
-import { blockExpiredAccount } from "../../../utilities/accountAccess.js";
+import {
+  blockExpiredAccount,
+  inspectAccountAccess,
+} from "../../../utilities/accountAccess.js";
+
+/** Lossless (quality 100): the same pixels as PNG in a smaller upload. */
+const CARD_FORMAT = "webp" as const;
+
+function dailyCardPayload(
+  nickname: string,
+  uid: string,
+  info: DailyInfo,
+  rewards: DailyRewards,
+  tr: any,
+): ZZZDailyCardPayload {
+  const presentation = buildDailySignInPresentation(info, rewards.awards);
+  const signedDay = presentation.signedDays;
+  const todaySign = dailyAwardAt(info, rewards);
+  const tmrSign = dailyAwardAt(info, rewards, 1);
+  return {
+    nickname,
+    uid,
+    status: "success",
+    rewardName: todaySign?.name || "",
+    rewardIcon: todaySign?.icon,
+    rewardCount: todaySign?.cnt,
+    totalDays: signedDay,
+    shortSignDay: signedDay,
+    signCntMissed: presentation.missedDays,
+    tomorrowRewardName: tmrSign?.name,
+    tomorrowRewardIcon: tmrSign?.icon,
+    tomorrowRewardCount: tmrSign?.cnt,
+    labelTodayReward: tr("card_TodayReward"),
+    labelCheckedIn: tr("daily_Signed"),
+    labelTomorrowReward: tr("card_TomorrowReward"),
+    labelMonthSignIn: tr("card_MonthSignIn"),
+    labelMonthMissed: tr("card_MonthMissed"),
+  };
+}
+
+/** The card prints the minute (Taipei is a whole-hour offset), so equal keys mean equal images. */
+function cardKey(payload: ZZZDailyCardPayload, now: Date) {
+  return `${Math.floor(now.getTime() / 60_000)}|${JSON.stringify(payload)}`;
+}
 
 export default {
   data: new SlashCommandBuilder()
@@ -65,7 +115,14 @@ export default {
     db: QuickDB,
     emoji: any,
   ) {
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    // The account lookups and the first status read run while Discord acknowledges.
+    // Every reply waits for the acknowledgement, and a failed one still ends the command.
+    const deferred = interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    deferred.catch(() => {});
+    const reply = async (payload: Parameters<typeof interaction.editReply>[0]) => {
+      await deferred;
+      return interaction.editReply(payload);
+    };
 
     const hintLocale =
       (await getUserLang(interaction.user.id)) || interaction.locale;
@@ -76,7 +133,7 @@ export default {
         (name) => interaction.options.getString(name) != null,
       )
     ) {
-      return interaction.editReply({
+      return reply({
         content: automationText(hintLocale, "hintDaily"),
       });
     }
@@ -84,7 +141,7 @@ export default {
     const accountOwnerId = user.id;
     const haveAccount = await getLegacyAccounts(db as any, accountOwnerId);
     if (!haveAccount.length) {
-      return interaction.editReply({
+      return reply({
         embeds: [
           new EmbedBuilder()
             .setConfig("#E76161", "sob")
@@ -101,7 +158,7 @@ export default {
         ? haveAccount[accountIndex]
         : undefined;
     if (!account?.cookie || !account.uid) {
-      return interaction.editReply({
+      return reply({
         embeds: [
           new EmbedBuilder()
             .setColor("#E76161")
@@ -112,23 +169,52 @@ export default {
     }
 
     const nickname = account.nickname || "Unknown";
-    if (
-      await blockExpiredAccount(interaction, db, {
-        ownerId: accountOwnerId,
-        accountIndex,
-        account,
-      })
-    )
-      return;
+    const access = {
+      ownerId: accountOwnerId,
+      accountIndex,
+      account,
+    };
+    // Same check as blockExpiredAccount, which answers through the acknowledged reply.
+    if ((await inspectAccountAccess(db as any, access)).status === "expired") {
+      await deferred;
+      if (await blockExpiredAccount(interaction, db, access)) return;
+    }
     const locale = await getUserLang(accountOwnerId);
     const zzz = createZzzDailyClient({
       cookie: account.cookie,
       lang: getZzzClientLanguage(locale || interaction.locale),
     });
+    const uid = String(account.uid);
+    // A success card is predictable from the pre-claim status (the claim adds today's day),
+    // so it renders while the POST is in flight; it is used only if the outcome matches.
+    let predicted: Promise<{ key: string; card: Promise<Buffer> } | null> =
+      Promise.resolve(null);
     let rewards;
     let res;
     try {
-      const result = await resolveDailySignIn(zzz.daily);
+      const result = await resolveDailySignIn(zzz.daily, {
+        prefetchRewards: true,
+        skipRewardsWhenSigned: true,
+        beforeClaim: async (before, table) => {
+          predicted = table.then((rewards) => {
+            if (!rewards) return null;
+            const now = new Date();
+            const payload = dailyCardPayload(
+              nickname,
+              uid,
+              normalizeDailyInfo(before, before),
+              rewards,
+              tr,
+            );
+            const card = buildZZZDailyCard(payload, { now, format: CARD_FORMAT });
+            card.catch(() => {});
+            return { key: cardKey(payload, now), card };
+          });
+          predicted.catch(() => {});
+          // Claim only after Discord acknowledged, as before.
+          await deferred;
+        },
+      });
       await db.delete(
         getDailyMissingRoleKey(
           accountOwnerId,
@@ -145,7 +231,7 @@ export default {
         String(account.uid),
       );
       if (status === "already_signed") {
-        return interaction.editReply({
+        return reply({
           content: hint,
           embeds: [
             new EmbedBuilder().setColor("#A2CDB0").setTitle(tr("daily_Signed")),
@@ -153,6 +239,7 @@ export default {
         });
       }
     } catch (error: any) {
+      await deferred;
       const authenticationError = isExplicitAuthenticationError(error);
       if (authenticationError) {
         await markGeneralInvalid(
@@ -178,38 +265,23 @@ export default {
     }
 
     const signedInfo = res.info;
-    const presentation = buildDailySignInPresentation(
-      signedInfo,
-      rewards.awards,
-    );
-    const signedDay = presentation.signedDays;
     const todaySign = dailyAwardAt(signedInfo, rewards);
-    const tmrSign = dailyAwardAt(signedInfo, rewards, 1);
 
     try {
-      const cardBuf = await buildZZZDailyCard({
-        nickname,
-        uid: String(account.uid),
-        status: "success",
-        rewardName: todaySign?.name || "",
-        rewardIcon: todaySign?.icon,
-        rewardCount: todaySign?.cnt,
-        totalDays: signedDay,
-        shortSignDay: signedDay,
-        signCntMissed: presentation.missedDays,
-        tomorrowRewardName: tmrSign?.name,
-        tomorrowRewardIcon: tmrSign?.icon,
-        tomorrowRewardCount: tmrSign?.cnt,
-        labelTodayReward: tr("card_TodayReward"),
-        labelCheckedIn: tr("daily_Signed"),
-        labelTomorrowReward: tr("card_TomorrowReward"),
-        labelMonthSignIn: tr("card_MonthSignIn"),
-        labelMonthMissed: tr("card_MonthMissed"),
-      });
-      const { AttachmentBuilder } = await import("discord.js");
+      const now = new Date();
+      const payload = dailyCardPayload(nickname, uid, signedInfo, rewards, tr);
+      const guess = await predicted.catch(() => null);
+      const render = () =>
+        buildZZZDailyCard(payload, { now, format: CARD_FORMAT });
+      const cardBuf =
+        guess && guess.key === cardKey(payload, now)
+          ? await guess.card.catch(render)
+          : await render();
       await interaction.editReply({
         content: hint,
-        files: [new AttachmentBuilder(cardBuf, { name: "daily-zzz.png" })],
+        files: [
+          new AttachmentBuilder(cardBuf, { name: `daily-zzz.${CARD_FORMAT}` }),
+        ],
       });
     } catch (e) {
       // Fallback to embed
