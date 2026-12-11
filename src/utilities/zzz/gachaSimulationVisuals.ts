@@ -6,6 +6,7 @@ import type { SimulationBanner, SimulationState } from "./gachaSimulationEngine.
 import type { SimulationRules } from "./gachaSimulationRules.js";
 import { percent } from "./gachaSimulationRules.js";
 import { resourceBudget, type ResourcePlan, type analyzeSimulation } from "./gachaSimulationAnalysis.js";
+import { createDecodedCache, imageBytes } from "../canvas/decodedCache.js";
 
 export const SIM_COLORS = { S: "#ffca55", A: "#d69bff", B: "#51c9f6", ink: "#f4f5f1", muted: "#adb1b9", bg: "#15161b", card: "#23252d", accent: "#ddfa64" };
 export const SIM_IMAGE_PATHS: Record<string, string> = {
@@ -18,7 +19,8 @@ export const SIM_IMAGE_PATHS: Record<string, string> = {
   weapon: "src/assets/images/icons/gacha/weapon-big/14118.webp",
 };
 let fontsReady = false;
-const images = new Map<string, Promise<Image | undefined>>();
+// The whole catalog decodes to ~55 MB; keep the recently drawn part only.
+const images = createDecodedCache<Image | undefined>({ maxBytes: 32 * 1024 * 1024, idleMs: 30 * 60_000, sizeOf: imageBytes });
 export function simulationFonts() {
   if (fontsReady) return;
   GlobalFonts.registerFromPath(path.resolve("src/assets/fonts/zzz-official/zzz-tw.woff2"), "SimBody");
@@ -27,7 +29,7 @@ export function simulationFonts() {
   fontsReady = true;
 }
 export async function simulationImage(key: string): Promise<Image | undefined> {
-  if (!images.has(key)) images.set(key, (async () => {
+  return images.get(key, () => (async () => {
     const item = getSimulationCatalog().items[key];
     const head = path.resolve(`src/assets/images/icons/roleCircle/${key}.webp`);
     const file = SIM_IMAGE_PATHS[key] ?? (item?.kind === "character" && existsSync(head) ? head : item?.image);
@@ -44,7 +46,6 @@ export async function simulationImage(key: string): Promise<Image | undefined> {
     }
     return image;
   })().catch(() => undefined));
-  return images.get(key)!;
 }
 export function box(ctx: SKRSContext2D, x: number, y: number, w: number, h: number, color = SIM_COLORS.card, radius = 18) {
   ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(x, y, w, h, radius); ctx.fill();

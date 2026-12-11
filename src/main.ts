@@ -11,6 +11,7 @@ import { fileURLToPath } from "url";
 import OptimizationManager from "./optimizations/index.js";
 import { getConfig } from "./utilities/core/config.js";
 import { syncGuildCommandOverrides } from "./utilities/core/guildCommandOverrides.js";
+import { startMemoryReclaim } from "./utilities/core/memoryReclaim.js";
 
 const config = getConfig();
 const __filename = fileURLToPath(import.meta.url);
@@ -141,7 +142,7 @@ await optimizations.initialize();
 
 // 將優化工具附加到客户端，以便在其他部分使用
 (client as any).optimizations = optimizations.getManager();
-
+startMemoryReclaim(client);
 
 client.login(
   process.env.NODE_ENV === "dev"

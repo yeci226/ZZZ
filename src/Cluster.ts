@@ -22,11 +22,16 @@ if (!token) {
   throw new Error("Discord token is required");
 }
 
+// Every cluster is a full copy of the bot in its own isolate (~85 MB each on the Mac), and the
+// bot is nowhere near CPU bound, so one cluster holds all shards. CLUSTERS=auto in .env brings
+// back one cluster per shard (or set a number).
+const clusters = process.env.CLUSTERS === "auto" ? "auto" : Math.max(1, Number(process.env.CLUSTERS) || 1);
+
 /**
  * @description 分片管理器 */
 const clusterManager = new ClusterManager(`${__dirname}/index.js`, {
   totalShards: "auto",
-  totalClusters: "auto",
+  totalClusters: clusters,
   mode: "worker",
   respawn: true,
   token,

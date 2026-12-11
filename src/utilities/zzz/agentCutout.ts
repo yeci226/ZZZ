@@ -5,6 +5,7 @@ import { createCanvas, loadImage, type Image } from "@napi-rs/canvas";
 import { loadAgentCardArt } from "./profileCharacterFormal.js";
 import { normalizeZzzLocale } from "./canvasFonts.js";
 import { AGENT_FACES, type FaceBox } from "./agentFaces.js";
+import { createDecodedCache, imageBytes } from "../canvas/decodedCache.js";
 
 /**
  * Agent art for record cards: nanoka's transparent M6 mindscape, trimmed to
@@ -181,16 +182,30 @@ async function fallbackFaceX(id: string, image: Image): Promise<number> {
 
 // A miss is retried after a while instead of for every slab of every card.
 const MISS_TTL_MS = 10 * 60_000;
-const cutoutCache = new Map<string, { promise: Promise<Cutout> }>();
+// A decoded cutout is ~6 MB (all 64 agents: ~400 MB). Keep about one card's
+// worth (a deadly card shows 9) for the follow-up buttons, then let it go.
+const cutoutCache = createDecodedCache<Cutout>({
+  maxBytes: 64 * 1024 * 1024,
+  idleMs: 10 * 60_000,
+  sizeOf: (cutout) => imageBytes(cutout?.image),
+});
 /**
  * The agent's cutout, or null when nanoka has none (the card then falls back
  * to the square avatar). Never rejects.
  */
 export function agentCutout(id: string): Promise<Cutout> {
-  const hit = cutoutCache.get(id);
-  if (hit) return hit.promise;
-  const entry = { promise: undefined as unknown as Promise<Cutout> };
-  entry.promise = (async (): Promise<Cutout> => {
+  const fresh = !cutoutCache.peek(id);
+  const promise = cutoutCache.get(id, () => loadCutout(id));
+  // A miss is retried MISS_TTL_MS after it was found, even while cards keep asking for it.
+  if (fresh)
+    void promise.then((cutout) => {
+      if (!cutout) setTimeout(() => cutoutCache.peek(id) === promise && cutoutCache.delete(id), MISS_TTL_MS).unref?.();
+    });
+  return promise;
+}
+
+async function loadCutout(id: string): Promise<Cutout> {
+  try {
     const image = await loadCutoutImage(id).catch((error) => {
       console.warn(`[record-card] cutout ${id}: ${error?.message ?? error}`);
       return null;
@@ -198,14 +213,9 @@ export function agentCutout(id: string): Promise<Cutout> {
     if (!image) return null;
     const face = AGENT_FACES[id] ?? null;
     return { image, face, faceX: face ? face[0] : await fallbackFaceX(id, image) };
-  })()
-    .catch(() => null)
-    .then((cutout) => {
-      if (!cutout) setTimeout(() => cutoutCache.get(id) === entry && cutoutCache.delete(id), MISS_TTL_MS).unref?.();
-      return cutout;
-    });
-  cutoutCache.set(id, entry);
-  return entry.promise;
+  } catch {
+    return null;
+  }
 }
 
 /** Test hook. */

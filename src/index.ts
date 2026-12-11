@@ -1,3 +1,4 @@
+import "./utilities/canvas/loadImageFix.js"; // first: before anything imports @napi-rs/canvas
 import { loadConfig } from "./utilities/core/config.js";
 loadConfig();
 

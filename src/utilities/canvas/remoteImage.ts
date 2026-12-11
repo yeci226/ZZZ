@@ -12,9 +12,13 @@ const decodedSize = (image: Image, fallback: number) =>
 const SUCCESS_TTL_MS = 30 * 60_000;
 const FAILURE_TTL_MS = 30_000;
 
+// Entries nobody asked for in this long are dropped, so an idle bot holds no decoded pixels here.
+const IDLE_MS = 10 * 60_000;
+
 interface Entry {
   promise: Promise<Image>;
   at: number;
+  used: number;
   size: number;
   failed: boolean;
 }
@@ -22,6 +26,11 @@ interface Entry {
 // Insertion order = LRU order (hits re-insert). Holds in-flight requests too.
 const cache = new Map<string, Entry>();
 let totalBytes = 0;
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, entry] of cache) if (now - entry.used >= IDLE_MS) drop(key);
+}, 60_000).unref?.();
 
 const isHttp = (source: string) => /^https?:\/\//i.test(source);
 
@@ -65,6 +74,7 @@ export function loadImageCached(
   if (hit) {
     const ttl = hit.failed ? FAILURE_TTL_MS : SUCCESS_TTL_MS;
     if (now - hit.at < ttl) {
+      hit.used = now;
       cache.delete(source);
       cache.set(source, hit);
       return hit.promise;
@@ -72,7 +82,7 @@ export function loadImageCached(
     drop(source);
   }
 
-  const entry: Entry = { promise: undefined as any, at: now, size: 0, failed: false };
+  const entry: Entry = { promise: undefined as any, at: now, used: now, size: 0, failed: false };
   entry.promise = (async () => {
     try {
       const target = resolve ? await resolve(source) : source;
@@ -125,3 +135,6 @@ export function clearRemoteImageCache() {
   cache.clear();
   totalBytes = 0;
 }
+
+/** Decoded bytes held right now (for the memory log). */
+export const remoteImageCacheBytes = () => totalBytes;
