@@ -103,7 +103,7 @@ it.each([null, "1"])(
     });
     expect(mockCard).toHaveBeenCalledWith(
       expect.objectContaining({ uid: account.uid, nickname: account.nickname }),
-      expect.objectContaining({ format: "png" }),
+      expect.objectContaining({ format: "webp" }),
     );
     expect(mockRestore).toHaveBeenCalledWith(db, "target", account.uid);
     expect(i.editReply).toHaveBeenCalledTimes(1);
@@ -292,7 +292,7 @@ describe("acknowledgement overlap", () => {
     const i = await run();
     expect(mockCard).toHaveBeenCalledTimes(1);
     expect(i.editReply.mock.calls[0][0].files[0].attachment.toString()).toBe("card:1");
-    expect(i.editReply.mock.calls[0][0].files[0].name).toBe("daily-zzz.png");
+    expect(i.editReply.mock.calls[0][0].files[0].name).toBe("daily-zzz.webp");
   });
 
   it("renders again when the claim outcome differs from the prediction", async () => {

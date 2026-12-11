@@ -42,7 +42,8 @@ import {
   inspectAccountAccess,
 } from "../../../utilities/accountAccess.js";
 
-const CARD_FORMAT = "png" as const;
+/** Lossless (quality 100): the same pixels as PNG in a smaller upload. */
+const CARD_FORMAT = "webp" as const;
 
 function dailyCardPayload(
   nickname: string,
