@@ -3,6 +3,10 @@ import { getSimulationCatalog, type SimulationCatalog } from "./gachaSimulationC
 import { deliverSimulationResult, isSimulationResult, skipSimulation, type SimulationMessageHandle, type SimulationPayload } from "./gachaSimulationPlayback.js";
 import { withoutSimulationContinuation } from "./gachaSimulationPresentation.js";
 import { getGachaSimulationStore, type GachaSimulationStore, type SimulationSession } from "./gachaSimulationStore.js";
+import Logger from "../core/logger.js";
+
+// Logger caps the per-minute retry line for sessions that keep failing (see shared/repeatLimiter).
+const recoveryLogger = new Logger("gacha-simulate");
 
 interface RecoveryTransport {
   applicationId: string;
@@ -97,7 +101,7 @@ export function startSimulationRecovery(client: Client, store = getGachaSimulati
     },
     onError: (session, error) => {
       retryAfter.set(session.id, Date.now() + 60_000);
-      console.error("[gacha-simulate] Result recovery will retry", session.id,
+      recoveryLogger.error("Result recovery will retry", session.id,
         error instanceof Error ? error.message : "Discord request failed");
     },
   };
