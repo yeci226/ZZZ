@@ -191,6 +191,7 @@ export class RedeemEngine {
   private nextRequest = 0;
   private lastPrune = 0;
   private lastSummary = "";
+  private lastSummaryAt = 0;
   private requestGate: Promise<void> = Promise.resolve();
   private timer: ReturnType<typeof setTimeout> | undefined;
   constructor(private adapter: Adapter, private now = Date.now) { this.store = redeemStore(adapter.db); }
@@ -221,7 +222,9 @@ export class RedeemEngine {
       }
       const summary = this.store.sql.prepare("SELECT status,COUNT(*) count,MIN(updated_at) oldest FROM auto_redeem_v2 GROUP BY status").all();
       const summaryText = JSON.stringify(summary);
-      if (summaryText !== this.lastSummary) { this.lastSummary = summaryText; this.adapter.log(`兌換佇列: ${summaryText}`); }
+      // `oldest` moves every tick, so only status counts decide a change; full line at least hourly.
+      const countsText = JSON.stringify(summary.map(({ status, count }: any) => [status, count]));
+      if (countsText !== this.lastSummary || this.now() - this.lastSummaryAt >= 3_600_000) { this.lastSummary = countsText; this.lastSummaryAt = this.now(); this.adapter.log(`兌換佇列: ${summaryText}`); }
       if (this.now() - this.lastPrune >= REDEEM_POLICY.pruneEvery) {
         this.lastPrune = this.now();
         const removed = this.store.prune(this.now());
