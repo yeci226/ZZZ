@@ -1,6 +1,5 @@
 import { normalizeUrlLabels } from "./urlLabels.js";
 import { deliveredMedia, type NewsRequestOptions } from "./mediaDelivery.js";
-import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   ActionRowBuilder,
@@ -18,7 +17,8 @@ import {
 import { quietText } from "./article.js";
 import { COPY, eventTitle } from "./copy.js";
 import { paginate } from "./presentation.js";
-import type { DisplayBlock } from "./media.js";
+import type { DisplayBlock, NewsAttachment } from "./media.js";
+import { newsAttachment, readNewsMedia } from "./media.js";
 import type { NewsEvent, NewsLocale } from "./types.js";
 export const MESSAGE_LAYOUT_VERSION = "continuous-v2";
 export interface NewsMessagePart {
@@ -65,7 +65,7 @@ export function renderMessage(
   if (!part) throw new Error("invalid_news_part");
   const { event, locale } = document,
     container = new ContainerBuilder();
-  const files: { file: string; name: string }[] = [];
+  const files: NewsAttachment[] = [];
   const text = (value: string) =>
     container.addTextDisplayComponents(
       new TextDisplayBuilder().setContent(normalizeUrlLabels(value)),
@@ -110,7 +110,7 @@ export function renderMessage(
               media.name &&
               !files.some((f) => f.name === media.name)
             )
-              files.push({ file: media.file, name: media.name });
+              files.push(newsAttachment(media));
             return new MediaGalleryItemBuilder()
               .setURL(media.url)
               .setDescription(media.original.slice(0, 1024));
@@ -170,7 +170,7 @@ export async function messageRequest(
     files: await Promise.all(
       result.files.map(async (f) => ({
         name: f.name,
-        data: await readFile(f.file),
+        data: await readNewsMedia(f),
         contentType: f.name.endsWith(".png")
           ? "image/png"
           : f.name.endsWith(".gif")
