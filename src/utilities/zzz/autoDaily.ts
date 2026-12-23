@@ -7,6 +7,7 @@ import { createZzzDailyClient } from "./clientFactory.js";
 import moment from "moment-timezone";
 import Logger from "../core/logger.js";
 import { createTranslator } from "../core/i18n.js";
+import { isConnectionError } from "../core/connectionError.js";
 import { getAllGameRoles, getUserCookie, getUserLang } from "../utilities.js";
 import { getConfig, getVerifyBaseUrl } from "../core/config.js";
 import { buildZZZDailyCard } from "../canvas/dailyCard.js";
@@ -711,7 +712,11 @@ export class AutoDailyService {
             `${getVerifyBaseUrl()}/verify?session=${Math.random().toString(36).substring(2, 12)}&userid=${userId}`,
           );
       } else {
-        embed.setDescription(`Error: ${res.error}`);
+        embed.setDescription(
+          isConnectionError(res.error)
+            ? tr("daily_ConnectionFailedDesc")
+            : `Error: ${res.error}`,
+        );
       }
       return embed.toJSON();
     });

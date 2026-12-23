@@ -27,6 +27,7 @@ jest.mock("../src/utilities/canvas/redeemCard.js", () => ({
   redeemSummaryText: (...args: any[]) => mockSummary(...args),
 }));
 const mockSummary = jest.fn((..._args: any[]) => "heading\nProxy · UID 123");
+import * as noticeCard from "../src/utilities/mimo/noticeCard.js";
 import { runAutoMimo } from "../src/utilities/mimo/runtime.js";
 import { getHoyolabs } from "../src/utilities/accountStore.js";
 
@@ -66,12 +67,30 @@ test("Mimo render failure puts the summary in the message, with no attachment an
   expect(message.body.content).not.toContain("heading");
   expect(message.body.allowed_mentions).toEqual({ parse: [], users: [] });
 });
-test("Mimo failure with nothing to list sends only the failure line", async () => {
-  mockSummary.mockReturnValueOnce("heading");
-  await mockAdapter.notify({ owner: "owner", ltuid: "hoyo", notifyType: "dm", tag: false }, { id: "failed", reason: "redeemFailed", payload: { accounts: [] } });
+const failed = {
+  id: "failed", reason: "redeemFailed",
+  payload: { failure: { kind: "connection", retryAt: 0 }, accounts: [{ uid: "123", nickname: "Proxy", codes: [] }] },
+};
+const dm = { owner: "owner", ltuid: "hoyo", notifyType: "dm", tag: false };
+test("Mimo failure sends the notice card and names the cause in the text", async () => {
+  await mockAdapter.notify(dm, failed);
+  expect(mockPost).toHaveBeenCalledTimes(1);
+  const message = mockPost.mock.calls[0][1];
+  expect(message.files).toEqual([{ data: expect.any(Buffer), name: "mimo-1.png" }]);
+  expect(message.body.content).toBe("兌換失敗：連不上 HoYoLAB");
+  expect(mockCards).not.toHaveBeenCalled();
+});
+test("Mimo failure falls back to text when the notice card cannot be drawn", async () => {
+  jest.spyOn(noticeCard, "buildMimoNoticeCard").mockRejectedValueOnce(new Error("render failed"));
+  await mockAdapter.notify(dm, failed);
   const message = mockPost.mock.calls[0][1];
   expect(message.files).toBeUndefined();
-  expect(message.body.content).not.toContain("\n");
+  expect(message.body.content).toBe("兌換失敗：連不上 HoYoLAB\nProxy · UID 123");
+});
+test("Mimo failure after some rewards were redeemed keeps the redeem card", async () => {
+  await mockAdapter.notify(dm, { ...result, reason: "redeemFailed" });
+  expect(mockCards).toHaveBeenCalledTimes(1);
+  expect(mockPost.mock.calls[0][1].body.content).toContain("兌換失敗");
 });
 
 test.each([

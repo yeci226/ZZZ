@@ -21,6 +21,9 @@ const langs = {
   dennies: "丁尼",
   materials: "材料",
   NoSetAccount: "这位绳匠尚未设置帐号，所以无法使用此指令！",
+  ConnectionFailed: "暂时连不上 HoYoLAB",
+  ConnectionFailedDesc:
+    "HoYoLAB 没有回应。这是连接问题，跟帐号绑定无关，不用重新登录。\n\n请过几分钟再试一次。",
   AccountNotFound: "找不到这位绳匠！",
   AccountNotFoundDesc:
     "### 请确认以下资料是否已设置及是否正确\n- Cookie： `<hasCookie>`\n- UID： `<hasUid>`\n\n请使用 `/account` 设定或更新帐号，也可以用 `/setup` 快速设置。",
@@ -57,6 +60,8 @@ const langs = {
   daily_Failed: "签到失败",
   daily_MissingRoleDesc:
     "HoYoLAB 找不到此帐号的绝区零游戏角色（-10002）。请确认绑定的是游玩绝区零的 HoYoLAB 帐号，且已在游戏内创建角色。处理后可使用 `/daily` 重试；自动签到会每 24 小时检查一次，期间不再重复通知此错误。",
+  daily_ConnectionFailedDesc:
+    "连不上 HoYoLAB，今天可能还没签到。这跟帐号绑定无关，不用重新登录。\n过几分钟后可以用 `/daily` 补签。",
   daily_AuthExpiredTitle: "HoYoLAB 帐号登入已失效",
   daily_AuthExpiredDesc:
     "此帐号的 HoYoLAB 登入状态已过期，请重新绑定 Cookie 后再使用签到与查询功能。",

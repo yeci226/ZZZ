@@ -198,6 +198,17 @@ it.each(["Request timed out after 15000ms", "10035 Geetest required"])(
     expect(mockClaim).not.toHaveBeenCalled();
   },
 );
+it.each([
+  ["Request timeout after 15000ms", "daily_ConnectionFailedDesc"],
+  ["10035 Geetest required", "10035 Geetest required"],
+])("describes %s as %s", async (message, description) => {
+  mockInfo.mockRejectedValue(new Error(message));
+  const i = await run();
+  expect(i.editReply.mock.calls[0][0].embeds[0].data).toMatchObject({
+    title: "daily_Failed",
+    description,
+  });
+});
 it("keeps the selected identity when image rendering fails", async () => {
   mockCard.mockRejectedValue(new Error("render failed"));
   const i = await run(interaction("1"));

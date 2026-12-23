@@ -22,6 +22,9 @@ const langs = {
   materials: "nguyên liệu",
   NoSetAccount:
     "Không sử dụng được lệnh này do Người Kết Nỗi vẫn chưa thiết lập tài khoản!",
+  ConnectionFailed: "Hiện không kết nối được HoYoLAB",
+  ConnectionFailedDesc:
+    "HoYoLAB không phản hồi. Đây là lỗi kết nối, không liên quan đến tài khoản đã liên kết nên bạn không cần đăng nhập lại.\n\nVui lòng thử lại sau vài phút.",
   AccountNotFound: "Không tìm thấy thông tin tài khoản!",
   AccountNotFoundDesc:
     "### Vui lòng kiểm tra lại các thông tin sau đã được thiết lập đúng hay chưa:\n- Cookie： `<hasCookie>`\n- UID： `<hasUid>`\n\nHãy dùng `/account` để thiết lập hoặc cập nhật tài khoản, hoặc dùng `/setup` để thiết lập nhanh.",
@@ -59,6 +62,8 @@ const langs = {
   daily_Failed: "Điểm danh thất bại",
   daily_MissingRoleDesc:
     "HoYoLAB không tìm thấy nhân vật Zenless Zone Zero của tài khoản này (-10002). Hãy kiểm tra bạn đã liên kết đúng tài khoản HoYoLAB dùng để chơi ZZZ và đã tạo nhân vật trong game. Sau khi xử lý, hãy thử lại bằng `/daily`. Điểm danh tự động sẽ kiểm tra lại mỗi 24 giờ và không thông báo lại lỗi này trong thời gian đó.",
+  daily_ConnectionFailedDesc:
+    "Không kết nối được HoYoLAB nên hôm nay có thể chưa điểm danh. Việc này không liên quan đến tài khoản đã liên kết, bạn không cần đăng nhập lại.\nBạn có thể dùng `/daily` sau vài phút.",
   daily_AuthExpiredTitle: "Đăng nhập tài khoản HoYoLAB đã hết hạn",
   daily_AuthExpiredDesc:
     "Phiên đăng nhập HoYoLAB của tài khoản này đã hết hạn. Vui lòng liên kết Cookie mới trước khi điểm danh hoặc tra cứu.",

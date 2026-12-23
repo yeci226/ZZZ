@@ -22,6 +22,9 @@ const langs = {
   materials: "Materials",
   NoSetAccount:
     "This proxy has not yet set up an account, so this command cannot be used!",
+  ConnectionFailed: "Can't reach HoYoLAB right now",
+  ConnectionFailedDesc:
+    "HoYoLAB didn't respond. This is a connection problem, not your linked account, so you don't need to log in again.\n\nPlease try again in a few minutes.",
   AccountNotFound: "The proxy cannot be found!",
   AccountNotFoundDesc:
     "### Please confirm whether the following information has been set and correct\n- Cookie: `<hasCookie>`\n- UID: `<hasUid>`\n\nUse `/account` to set up or update your account, or `/setup` for quick setup.",
@@ -59,6 +62,8 @@ const langs = {
   daily_Failed: "Sign-in failed",
   daily_MissingRoleDesc:
     "HoYoLAB could not find a Zenless Zone Zero character for this account (-10002). Check that you linked the HoYoLAB account you use for ZZZ and have created a character in the game. After fixing this, retry with `/daily`. Automatic check-in will check again every 24 hours without repeating this error notification.",
+  daily_ConnectionFailedDesc:
+    "Couldn't reach HoYoLAB, so today's check-in may not have gone through. Your linked account isn't the cause; no need to log in again.\nYou can use `/daily` in a few minutes.",
   daily_AuthExpiredTitle: "HoYoLAB account login expired",
   daily_AuthExpiredDesc:
     "This HoYoLAB account login has expired. Please bind a new Cookie before using check-in or account queries.",

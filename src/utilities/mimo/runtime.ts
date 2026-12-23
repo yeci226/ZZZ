@@ -7,6 +7,8 @@ import { classifyRedeem, exchangeCode, redeemStore, reserveRedeemSlot } from "..
 import { classifyPermanentNotificationError } from "../core/notificationDestination.js";
 import { buildZZZRedeemCards, redeemSummaryText } from "../canvas/redeemCard.js";
 import { uiText } from "../settings/presentation.js";
+import { buildMimoNoticeCard, failureLine } from "./noticeCard.js";
+import { failureOf } from "./failure.js";
 import { MimoApi } from "./api.js";
 import { MimoStore, type MimoConfig } from "./store.js";
 import { MimoEngine } from "./engine.js";
@@ -51,12 +53,15 @@ export async function runAutoMimo(client: Client, db: any) {
       },
       notify: async (c, result) => {
         const locale = (await getUserLang(c.owner)) || "en";
-        const description = result.reason && ["auth", "uncertain", "redeemFailed"].includes(result.reason) ? uiText(locale, result.reason as "auth") : uiText(locale, "result");
+        const failure = failureOf(result);
+        const description = failure ? failureLine(locale, failure) : uiText(locale, "result");
         try {
           const channel = c.notifyType === "dm" ? (await client.users.createDM(c.owner)).id : c.channelId;
           if (!channel) { store.state(c.ltuid, { notifyType: "off" }); return; }
           const payload = { ...result.payload, locale };
-          const pages = payload.accounts.some((a: any) => a.codes.length) ? await buildZZZRedeemCards(payload).catch(() => []) : [];
+          const hasCodes = payload.accounts.some((a: any) => a.codes.length);
+          const pages: Buffer[] = hasCodes ? await buildZZZRedeemCards(payload).catch(() => [])
+            : failure ? await buildMimoNoticeCard(payload, failure).then(image => [image], () => []) : [];
           // Without a card the summary goes in the message itself; its first line repeats the heading `description` already gives.
           const summary = redeemSummaryText(payload).split("\n").slice(1).join("\n");
           for (let i = 0; i < Math.max(1, pages.length); i++) {

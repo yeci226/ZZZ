@@ -2,6 +2,7 @@ import { createCanvas } from "@napi-rs/canvas";
 import path from "node:path";
 import { uiFont, uiLocale, uiText, safeImage, numberLocale, type UiLocale } from "../settings/presentation.js";
 import { normalizeRewardDetails, localizeReward, rewardLabel, rewardIcon, type RewardDetail } from "../mimo/rewards.js";
+import type { MimoFailure } from "../mimo/failure.js";
 import type { RedeemResultStatus } from "../zzz/redeemLayout.js";
 
 export interface ZZZRedeemCodeResult {
@@ -19,6 +20,8 @@ export interface ZZZRedeemCardPayload {
   source?: "manual" | "auto" | "mimo";
   at?: number;
   points?: { earned: number; spent: number; remaining: number };
+  /** Set when the run ended in an error. */
+  failure?: MimoFailure;
 }
 export const ZZZ_REDEEM_BACKGROUND = path.resolve("src/assets/images/profileBgDark.png");
 const colors = { success: "#d2ee8d", already_claimed: "#9bb7d2", awaiting: "#e8cd8d", invalid: "#e9a897", failed: "#e9a897" };

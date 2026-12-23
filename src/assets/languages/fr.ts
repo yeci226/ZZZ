@@ -22,6 +22,9 @@ const langs = {
   materials: "Matériel",
   NoSetAccount:
     "Cet Inter-nœud n'a pas fixé son compte, impossible d'utiliser cette commande!",
+  ConnectionFailed: "HoYoLAB est injoignable pour le moment",
+  ConnectionFailedDesc:
+    "HoYoLAB ne répond pas. C'est un problème de connexion, sans rapport avec votre compte : inutile de vous reconnecter.\n\nRéessayez dans quelques minutes.",
   AccountNotFound: "Impossible de trouver cet Inter-nœud!",
   AccountNotFoundDesc:
     "### Veuillez vérifier si les données suivantes sont correctes\n- Cookie: `<hasCookie>`\n- UID: `<hasUid>`\n\nUtilisez `/account` pour configurer ou mettre à jour votre compte, ou `/setup` pour une configuration rapide.",
@@ -60,6 +63,8 @@ const langs = {
   daily_Failed: "Le connexion a échoué.",
   daily_MissingRoleDesc:
     "HoYoLAB n'a trouvé aucun personnage Zenless Zone Zero pour ce compte (-10002). Vérifiez que vous avez relié le compte HoYoLAB utilisé pour ZZZ et que vous avez créé un personnage en jeu. Une fois corrigé, réessayez avec `/daily`. La connexion automatique revérifiera toutes les 24 heures, sans répéter cette notification d'erreur.",
+  daily_ConnectionFailedDesc:
+    "HoYoLAB est injoignable : la connexion quotidienne n'a peut-être pas été validée. Votre compte n'est pas en cause, inutile de vous reconnecter.\nVous pourrez utiliser `/daily` dans quelques minutes.",
   daily_AuthExpiredTitle: "La connexion du compte HoYoLAB a expiré",
   daily_AuthExpiredDesc:
     "La session HoYoLAB de ce compte a expiré. Veuillez relier un nouveau Cookie avant d'utiliser la connexion ou les recherches.",

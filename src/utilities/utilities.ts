@@ -374,7 +374,7 @@ export async function getUserHoyolabData(
     return filteredData.find((item: any) => String(item.game_role_id) === String(uid)) ?? null;
   } catch (error) {
     const isHoyoAPIError = error instanceof HoyoAPIError;
-    const errorCode = isHoyoAPIError ? error.code : error;
+    const errorCode = isHoyoAPIError ? (error.code ?? error) : error;
 
     checkAccount(
       interaction,
@@ -613,7 +613,7 @@ export async function getUserZZZData(
     return createZzzClient({ cookie, lang, uid: Number(uid) });
   } catch (error) {
     const isHoyoAPIError = error instanceof HoyoAPIError;
-    const errorCode = isHoyoAPIError ? error.code : error;
+    const errorCode = isHoyoAPIError ? (error.code ?? error) : error;
     console.log(error);
 
     checkAccount(
@@ -636,6 +636,7 @@ export async function getUserZZZData(
 }
 
 import { loadConfig, getVerifyBaseUrl } from "./core/config.js";
+import { isConnectionError } from "./core/connectionError.js";
 const config = loadConfig();
 
 export function checkAccount(
@@ -653,6 +654,16 @@ export function checkAccount(
           .setURL(
             `${getVerifyBaseUrl()}/verify?session=${crypto.randomBytes(16).toString('hex')}&userid=${userId}`,
           ),
+      ],
+      flags: MessageFlags.Ephemeral,
+    });
+  } else if (isConnectionError(data.ErrorCode)) {
+    replyOrfollowUp(interaction, {
+      embeds: [
+        new EmbedBuilder()
+          .setConfig("#E76161", "sob")
+          .setTitle(tr("ConnectionFailed"))
+          .setDescription(tr("ConnectionFailedDesc")),
       ],
       flags: MessageFlags.Ephemeral,
     });

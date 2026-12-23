@@ -1,6 +1,7 @@
 import { MimoApiError, chooseOffer, type MimoApi } from "./api.js";
 import { type MimoConfig, type MimoPurchase, MimoStore } from "./store.js";
 import { identifyReward } from "./rewards.js";
+import { describeFailure } from "./failure.js";
 import type { Outcome } from "../core/redeemEngine.js";
 import type { ZZZRedeemCodeResult } from "../canvas/redeemCard.js";
 interface Account { cookie: string; nickname: string; uid: string; region?: string }
@@ -60,7 +61,7 @@ export class MimoEngine {
   private async run(config: MimoConfig) {
     let reason: string | undefined, points = config.points || 0, earned = 0, spent = 0;
     const changes: (ZZZRedeemCodeResult & { uid: string; purchaseId: string })[] = [];
-    let account: Account | null = null;
+    let account: Account | null = null, cause: unknown;
     try {
       account = await this.adapter.account(config);
       if (!account) { this.store.state(config.ltuid, { enabled: false }); throw new MimoApiError("auth"); }
@@ -106,6 +107,7 @@ export class MimoEngine {
         const after = await api.game(); if (!after || after.version_id !== version) break; points = after.point;
       }
     } catch (e) {
+      cause = e;
       if ((e as Error).message === "mimo_stopped") reason = "off";
       else if ((e as Error).message === "mimo_uncertain") reason = "uncertain";
       else if (e instanceof MimoApiError && e.kind === "auth") { reason = "auth"; this.store.state(config.ltuid, { enabled: false }); }
@@ -117,7 +119,8 @@ export class MimoEngine {
       this.store.state(config.ltuid, { lastAt: this.now(), nextAt: Math.max(this.store.get(config.ltuid)?.nextAt || 0, this.now() + 3600000), points, reason });
       const finalChanges = [...new Map(changes.map(c => [c.purchaseId, c])).values()];
       if (changes.length || (reason && ["auth", "uncertain", "redeemFailed"].includes(reason) && previousReason !== reason)) {
-        this.store.result(config, { locale: await this.adapter.locale(config.owner), source: "mimo", at: this.now(), points: { earned, spent, remaining: points }, accounts: [...new Set(finalChanges.map(c => c.uid))].map(uid => ({ nickname: uid === config.uid ? account?.nickname || uid : uid, uid, codes: finalChanges.filter(c => c.uid === uid).map(({ uid: _uid, purchaseId: _id, ...result }) => result) })) }, reason);
+        const failure = describeFailure(reason, cause, this.store.get(config.ltuid)?.nextAt ?? this.now() + 3600000);
+        this.store.result(config, { ...(failure ? { failure } : {}), locale: await this.adapter.locale(config.owner), source: "mimo", at: this.now(), points: { earned, spent, remaining: points }, accounts: [...new Set(finalChanges.length ? finalChanges.map(c => c.uid) : [config.uid])].map(uid => ({ nickname: uid === config.uid ? account?.nickname || uid : uid, uid, codes: finalChanges.filter(c => c.uid === uid).map(({ uid: _uid, purchaseId: _id, ...result }) => result) })) }, reason);
       }
     }
   }

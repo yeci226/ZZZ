@@ -22,6 +22,9 @@ const langs = {
   materials: "재료",
   NoSetAccount:
     "이 계정은 아직 설정되지 않았으므로 이 명령어를 사용할 수 없습니다!",
+  ConnectionFailed: "현재 HoYoLAB에 연결할 수 없습니다",
+  ConnectionFailedDesc:
+    "HoYoLAB이 응답하지 않습니다. 연결 문제이며 계정 연동과는 관련이 없으므로 다시 로그인하지 않아도 됩니다.\n\n몇 분 후 다시 시도해 주세요.",
   AccountNotFound: "해당 계정을 찾을 수 없습니다!",
   AccountNotFoundDesc:
     "### 아래 정보가 설정되었는지 확인하세요\n- 쿠키: `<hasCookie>`\n- UID: `<hasUid>`\n\n`/account`로 계정을 설정하거나 갱신하세요. `/setup`으로 빠르게 설정할 수도 있습니다.",
@@ -58,6 +61,8 @@ const langs = {
   daily_Failed: "출석 체크 실패",
   daily_MissingRoleDesc:
     "HoYoLAB에서 이 계정의 젠레스 존 제로 캐릭터를 찾을 수 없습니다(-10002). 젠레스 존 제로를 플레이하는 HoYoLAB 계정을 연결했는지, 게임 내에서 캐릭터를 생성했는지 확인하세요. 해결한 후 `/daily`로 다시 시도할 수 있습니다. 자동 출석 체크는 24시간마다 다시 확인하며, 그동안 이 오류는 다시 알리지 않습니다.",
+  daily_ConnectionFailedDesc:
+    "HoYoLAB에 연결하지 못해 오늘 출석 체크가 완료되지 않았을 수 있습니다. 계정 연동과는 관련이 없으므로 다시 로그인하지 않아도 됩니다.\n몇 분 후 `/daily` 로 출석 체크할 수 있습니다.",
   daily_AuthExpiredTitle: "HoYoLAB 계정 로그인이 만료되었습니다",
   daily_AuthExpiredDesc:
     "이 HoYoLAB 계정의 로그인 상태가 만료되었습니다. 출석 체크나 조회를 사용하려면 Cookie를 다시 연결하세요.",

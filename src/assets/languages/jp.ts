@@ -22,6 +22,9 @@ const langs = {
   materials: "材料",
   NoSetAccount:
     "このアカウントはまだ設定されていないため、このコマンドは使用できません！",
+  ConnectionFailed: "現在HoYoLABに接続できません",
+  ConnectionFailedDesc:
+    "HoYoLABから応答がありません。通信の問題で、アカウント連携とは関係ないため、再ログインは不要です。\n\n数分後にもう一度お試しください。",
   AccountNotFound: "このアカウントが見つかりません！",
   AccountNotFoundDesc:
     "### 以下の情報が設定されているか、および正しいか確認してください\n- クッキー： `<hasCookie>`\n- UID： `<hasUid>`\n\n`/account` でアカウントを設定・更新するか、`/setup` でかんたん設定を行ってください。",
@@ -58,6 +61,8 @@ const langs = {
   daily_Failed: "サインインに失敗しました",
   daily_MissingRoleDesc:
     "HoYoLABでこのアカウントのゼンレスゾーンゼロのキャラクターが見つかりませんでした（-10002）。ゼンレスゾーンゼロをプレイしているHoYoLABアカウントを連携していること、ゲーム内でキャラクターを作成済みであることを確認してください。対応後は `/daily` で再試行できます。自動サインインは24時間ごとに再確認し、その間このエラーは再通知されません。",
+  daily_ConnectionFailedDesc:
+    "HoYoLABに接続できず、今日のサインインが完了していない可能性があります。アカウント連携とは関係ないため、再ログインは不要です。\n数分後に `/daily` でサインインできます。",
   daily_AuthExpiredTitle: "HoYoLABアカウントのログインが期限切れです",
   daily_AuthExpiredDesc:
     "このHoYoLABアカウントのログイン状態が期限切れです。サインインや照会を使うにはCookieを再連携してください。",

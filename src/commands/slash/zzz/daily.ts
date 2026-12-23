@@ -35,6 +35,7 @@ import {
   isDailyRoleMissingError,
 } from "../../../utilities/zzz/autoDailyAuth.js";
 import { getDailyMissingRoleKey } from "../../../utilities/core/dailyAuthState.js";
+import { isConnectionError } from "../../../utilities/core/connectionError.js";
 import { buildDailySignInPresentation } from "../../../utilities/zzz/dailyPresentation.js";
 import { automationText } from "../../../utilities/settings/automationCopy.js";
 import {
@@ -258,7 +259,9 @@ export default {
                 ? tr("daily_AuthExpiredDesc")
                 : isDailyRoleMissingError(error)
                   ? tr("daily_MissingRoleDesc")
-                  : String(error?.message || error),
+                  : isConnectionError(error)
+                    ? tr("daily_ConnectionFailedDesc")
+                    : String(error?.message || error),
             ),
         ],
       });
