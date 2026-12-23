@@ -1,4 +1,5 @@
 import { commandTipContent } from "../utilities/core/commandTips.js";
+import { describeError } from "../utilities/core/connectionError.js";
 import { buildAnalyticsEntry } from "../utilities/zzz/analyticsReference.js";
 import { packButtonRows } from "../utilities/core/buttonRows.js";
 import { isNewsInteraction } from "../utilities/news/wizard.js";
@@ -699,7 +700,7 @@ async function handleProfileMainPage(
         new EmbedBuilder()
           .setColor("#E76161")
           .setTitle(tr("DrawError"))
-          .setDescription(`\`${(error as Error).message}\``),
+          .setDescription(describeError(error, tr)),
       ],
     });
   }
@@ -976,7 +977,7 @@ async function handleSelectCharacter(
           new EmbedBuilder()
             .setColor("#E76161")
             .setTitle(tr("DrawError"))
-            .setDescription(`\`${(error as Error).message}\``)
+            .setDescription(describeError(error, tr))
             .setThumbnail(
               "https://static.wikia.nocookie.net/zenless-zone-zero/images/0/02/Sticker_Set_1_Anby_sob.png",
             ),

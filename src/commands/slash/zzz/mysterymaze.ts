@@ -6,6 +6,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import { QuickDB } from "quick.db";
+import { describeError } from "../../../utilities/core/connectionError.js";
 import { buildPrivateOption, privateReplyOptions } from "../../../utilities/shared/privateOption.js";
 
 import { getUserLang } from "../../../utilities/utilities.js";
@@ -65,7 +66,7 @@ export default {
           new EmbedBuilder()
             .setColor("#E76161")
             .setTitle("無法取得迷宮詭域資料")
-            .setDescription(`\`${String(error?.message || error)}\``),
+            .setDescription(describeError(error, tr)),
         ],
         components: [],
         files: [],

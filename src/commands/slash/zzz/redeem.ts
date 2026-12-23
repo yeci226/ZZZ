@@ -1,4 +1,5 @@
 import { commandTipContent } from "../../../utilities/core/commandTips.js";
+import { isConnectionError } from "../../../utilities/core/connectionError.js";
 import { automationText } from "../../../utilities/settings/automationCopy.js";
 import { getUserLang as getCardLocale } from "../../../utilities/utilities.js";
 import { uiText } from "../../../utilities/settings/presentation.js";
@@ -398,7 +399,7 @@ export default {
           code.message = result.message;
         } catch (e: any) {
           code.status = "failed";
-          code.message = safeRedeemMessage(e.message);
+          code.message = isConnectionError(e) ? tr("ConnectionFailed") : safeRedeemMessage(e.message);
         }
       }
       await progress;
@@ -608,11 +609,13 @@ export default {
           codes: [
             {
               code,
-              rewards:
-                e?.message ||
-                tr("redeem_Failed"),
+              rewards: isConnectionError(e)
+                ? tr("ConnectionFailed")
+                : e?.message || tr("redeem_Failed"),
               status: "failed",
-              message: safeRedeemMessage(e?.message) || tr("redeem_Failed"),
+              message: isConnectionError(e)
+                ? tr("ConnectionFailed")
+                : safeRedeemMessage(e?.message) || tr("redeem_Failed"),
             },
           ],
         });

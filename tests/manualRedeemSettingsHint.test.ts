@@ -111,3 +111,13 @@ test.each(["redeem", "redeemall"])("%s sends a US account to its server and pres
     expect(JSON.stringify(i.editReply.mock.calls)).not.toContain("secret");
   } finally { fetcher.mockRestore(); jest.useRealTimers(); }
 });
+test("a manual redeem that cannot reach the server says so instead of showing the raw error", async () => {
+  const previous = global.fetch;
+  global.fetch = jest.fn(async () => { throw new TypeError("fetch failed"); }) as any;
+  try {
+    const i = interaction("redeem");
+    await redeem.execute({} as any, i, [], (key: string) => key, {} as any);
+    expect(i.editReply.mock.calls.at(-1)[0].content).toContain("EXAMPLE: ConnectionFailed");
+    expect((mockCards.mock.calls as any).at(-1)[0].accounts[0].codes[0].rewards).toBe("ConnectionFailed");
+  } finally { global.fetch = previous; }
+});

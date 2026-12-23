@@ -514,6 +514,25 @@ describe("AutoDaily UID and claim regression", () => {
   });
 });
 
+test.each([
+  ["Request timeout after 15000ms", "daily_ConnectionFailedDesc"],
+  ["Daily claim failed (Code: -1)", "Error: Daily claim failed (Code: -1)"],
+])("the check-in notice describes %s", async (error, description) => {
+  jest.clearAllMocks();
+  mockUserSend.mockResolvedValue(undefined);
+  mockUsersFetch.mockResolvedValue({ send: mockUserSend });
+  await (new AutoDailyService() as any).sendNotification(
+    "user-1",
+    { notifyType: "dm" },
+    [{ uid: "1302036813", nickname: "Test", status: "failed", error }],
+    (key: string) => key,
+  );
+  expect(mockUserSend.mock.calls[0][0].embeds[0]).toMatchObject({
+    title: "1302036813 daily_Failed",
+    description,
+  });
+});
+
 test("statistics stay local even when LOGWEBHOOK is configured", async () => {
   jest.clearAllMocks();
   const service = new AutoDailyService();

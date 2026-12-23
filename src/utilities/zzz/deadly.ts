@@ -5,6 +5,7 @@ import {
   StringSelectMenuBuilder,
 } from "discord.js";
 import { drawQueue, drawTimeoutNotifier } from "../canvas/drawQueue.js";
+import { describeError } from "../core/connectionError.js";
 import { loadImageAsync } from "../canvas/remoteImage.js";
 import { toI18nLang } from "../core/i18n.js";
 import { ELEMENT_TYPES, getElementIconPath } from "./elements.js";
@@ -288,7 +289,7 @@ export async function handleDeadlyDraw(
             new EmbedBuilder()
               .setColor("#E76161")
               .setTitle(tr("DrawError"))
-              .setDescription(`\`${error}\``)
+              .setDescription(describeError(error, tr))
               .setThumbnail(
                 "https://static.wikia.nocookie.net/zenless-zone-zero/images/0/02/Sticker_Set_1_Anby_sob.png",
               ),

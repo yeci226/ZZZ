@@ -1,4 +1,5 @@
 import { commandTipContent } from "../../../utilities/core/commandTips.js";
+import { describeError } from "../../../utilities/core/connectionError.js";
 import {
   AttachmentBuilder,
   ChatInputCommandInteraction,
@@ -70,7 +71,7 @@ export default {
         files: [],
         embeds: [new EmbedBuilder()
           .setTitle(tr("note_Error") || "無法取得即時便箋")
-          .setDescription(`\`${String(error?.message || error)}\``)
+          .setDescription(describeError(error, tr))
           .setColor("#E76161")],
       });
     }

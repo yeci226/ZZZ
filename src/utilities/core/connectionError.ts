@@ -36,3 +36,10 @@ export function isConnectionError(error: unknown): boolean {
   }
   return false;
 }
+
+/** Embed description for a failed HoYoLAB query. */
+export function describeError(error: any, tr: (key: string) => string): string {
+  return isConnectionError(error)
+    ? tr("ConnectionFailedDesc")
+    : `\`${String(error?.message || error)}\``;
+}

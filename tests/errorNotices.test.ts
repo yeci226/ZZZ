@@ -58,6 +58,7 @@ function run(gameError: unknown) {
     sql,
     store,
     now,
+    kind: config.order[0],
     adapter,
     engine: new MimoEngine(store, adapter, () => now)
   };
@@ -90,6 +91,20 @@ describe("Mimo failure results", () => {
     const e = run(new MimoApiError("auth"));
     await e.engine.tick();
     expect(e.store.results("h")[0].payload.failure).toEqual({ kind: "auth" });
+    e.sql.close();
+  });
+  test("a purchase that times out is unconfirmed, not a run that spent nothing", async () => {
+    const e = run(new MimoApiError("network"));
+    const offer = { award_id: 1, name: "x", icon: "", cost: 30, stock: 9, status: 1, user_count: 0, kind: e.kind, reward: { name: "x", kind: e.kind, quantity: 1 } };
+    (e.adapter as any).api = () => ({
+      game: async () => ({ game_id: 1, version_id: 1, point: 35, start_time: "0", end_time: "9999999999" }),
+      tasks: async () => [],
+      history: async () => [],
+      shop: async () => [offer],
+      buy: async () => { throw new MimoApiError("network"); }
+    });
+    await e.engine.tick();
+    expect(e.store.results("h")[0].payload.failure.kind).toBe("uncertain");
     e.sql.close();
   });
   test("results saved before the cause was recorded still get a notice", () => {

@@ -1,4 +1,5 @@
 import { commandTipContent } from "../../../utilities/core/commandTips.js";
+import { describeError } from "../../../utilities/core/connectionError.js";
 import {
   ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle,
   ChatInputCommandInteraction, Client, EmbedBuilder, LocalizationMap,
@@ -28,7 +29,7 @@ export default {
       .setNameLocalizations({ "zh-TW": "使用者" } as LocalizationMap))
     .addBooleanOption(buildPrivateOption),
 
-  async execute(_client: Client, interaction: ChatInputCommandInteraction, _args: any[], _tr: any, db: QuickDB) {
+  async execute(_client: Client, interaction: ChatInputCommandInteraction, _args: any[], tr: any, db: QuickDB) {
     const target = interaction.options.getUser("user") || interaction.user;
     const accountIndex = Number.parseInt(interaction.options.getString("account") || "0", 10);
     if (!interaction.deferred && !interaction.replied) await interaction.deferReply(privateReplyOptions(interaction));
@@ -94,7 +95,7 @@ export default {
       });
     } catch (error: any) {
       await interaction.editReply({ embeds: [new EmbedBuilder().setColor("#E76161")
-        .setTitle("無法取得卡池資料").setDescription(`\`${String(error?.message || error)}\``)] });
+        .setTitle("無法取得卡池資料").setDescription(describeError(error, tr))] });
     }
   },
 };
